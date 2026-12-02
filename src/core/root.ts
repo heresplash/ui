@@ -1,3 +1,4 @@
+import { UiViewer } from "./controls";
 import { type UiControl, type UiGroup, type UiHost, type UiNode, UiScope } from "./node";
 import { type Dir, direction, tapped, type UiInput } from "./types";
 
@@ -128,7 +129,9 @@ export class UiRoot implements UiHost {
 		if (dir) used = this.move(dir);
 		if (!used && tapped(input, "escape")) this.emit("escape");
 		const push = input.ui_scroll;
-		if (push && (push.x || push.y)) this.scrollTarget()?.scrollBy(push.x * this.scrollSpeed * dt, push.y * this.scrollSpeed * dt, true);
+		if (!push || !(push.x || push.y)) return;
+		if (this.cursor instanceof UiViewer) this.cursor.scrollBy(push.y * this.scrollSpeed * dt);
+		else this.scrollTarget()?.scrollBy(push.x * this.scrollSpeed * dt, push.y * this.scrollSpeed * dt, true);
 	}
 
 	/** the innermost view around the cursor whose content does not fit; with no cursor, the first in the top scope */

@@ -10,13 +10,23 @@ learnt from the owner's `domgameui` (read, not imported) and rewritten.
 | --- | --- |
 | `src/core/` | THE navigation logic. Pure TypeScript: no DOM, no pixi, no controlwrap (`tsconfig.core.json` has no DOM lib and its own `rootDir`, so an import from outside fails the type check). Tree = `UiScope` › `UiGroup` › `UiControl`; `UiRoot` = the stack of open scopes + the one cursor. |
 | `src/pixi/` | the plugin's entry script for pixi-heresplash (`Ui.ts`): clips ↔ nodes, Inputs in, clip events out, the pointer, the text box; `input.ts` = controlwrap read once per frame (`import { input } from "./ui/Ui"` in a game script). |
-| `plugin/plugin.json` | the plugin's fields (Properties › Object › UI). |
-| `templates/kit.mjs` | the template symbols, DRAWN through the editor's commands (`buildKit(ed)`); the demos call it. |
+| `plugin/` | `plugin.json` (the fields, Properties › Object › UI) and `library.json` (the template symbols the plugin brings; WRITTEN by `pnpm build:library`, never by hand). |
+| `templates/kit.mjs` | the template symbols, DRAWN through the editor's commands (`buildKit(ed)`), and what a build script needs (`enablePlugin(ed)` → the templates' ids, `tools(ed)`: `place`, `placeOn` a page, `pages`, `inputs`, `binds`, `ui`). |
 | `test/` | vitest for the core. |
 
 - `pnpm check` = type check (core alone, then all) + tests. `pnpm build` →
   `dist/plugin/` (what the editor imports; `scripts/Ui.js` has the core
-  and controlwrap bundled in).
+  and controlwrap bundled in). After a change in `templates/kit.mjs`:
+  `HM05_URL=<editor dev server> pnpm build:library`, then `pnpm build`.
+- gamepad_standardizer's five per-OS controller tables are kept OUT of the
+  bundle (`scripts/build.mjs` `noBundledTables`, owner 2026-12-02): its
+  default mode downloads SDL_GameControllerDB from GitHub the first time a
+  non-standard pad is plugged in and caches it. Never `configureDB({mode:
+  "bundled"})` here.
+- The editor side this needs is on hm05 branch `feat/ui-kit` until merged:
+  plugins carrying Library symbols (`plugin.json` "library",
+  `window.hm05.libraryItems`), pixi-heresplash `claimKeys` (the player
+  controls pause on Esc; this plugin claims their keys while it runs).
 - Types of `pixi-heresplash` / `pixi.js` / `controlwrap` come from the
   checkouts beside this repo (`tsconfig.json` `paths`); controlwrap is
   bundled from `../../hocti_projects/domgameonline/libs/controlwrap`
@@ -34,11 +44,18 @@ learnt from the owner's `domgameui` (read, not imported) and rewritten.
 - A control that uses left / right itself (slider, selector) says so in
   `keeps(dir)`; `unreachable(root)` walks the real moves and lists the
   controls a pad cannot get to. The demos fail their build on any.
-- Demos = the proof: `../demos/ui-controls`, `ui-menus`, `ui-pong`
-  (`cd ../demos/_tools && node ../ui-<x>/build.mjs`; each plays the
-  preview with the keyboard and asserts). After a change in `src/pixi` or
-  `templates`: `pnpm build`, then rebuild the three.
-- Not built yet: tabs / scroll / drop-down in the pixi entry (the core has
-  them, tested), lists filled from data, templates carried BY the plugin
-  (the editor's plugins cannot hold Library symbols yet — the demos draw
-  the kit), HTML-in-canvas drawing of the text box.
+- Roles beyond the single controls: **tabs** = `UiPager`, one page per
+  section of the symbol's own timeline (the entry script stops the clip
+  there; a pick-one group right inside is its tab bar, `linkTabs`);
+  **html** = `UiViewer` + `htmlView.ts` (markup or an iframe, overlaid,
+  never interactive). Tab is `preventDefault`ed: the browser walking its
+  focus off the page would stop every key.
+- Demos = the proof: `../demos/ui-controls`, `ui-menus`, `ui-pong`,
+  `ui-tabs` (`cd ../demos/_tools && node ../ui-<x>/build.mjs`; each plays
+  the preview with the keyboard and asserts). After a change in `src/pixi`
+  or `templates`: build, then rebuild the four.
+- Not built yet: scroll containers and drop-downs in the pixi entry (the
+  core has them, tested), lists filled from data, drawing the text box /
+  HTML view INTO the canvas (HTML-in-canvas: still an origin trial; today
+  both are overlays, always in front, sized in CSS px), fields shown only
+  for their role (needs a plugin-format change in hm05).

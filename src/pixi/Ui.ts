@@ -1,7 +1,9 @@
-import { Container, type EventMode, type FederatedPointerEvent, Rectangle } from "pixi.js";
+import { Container, type EventMode, type FederatedPointerEvent, type FederatedWheelEvent, Rectangle } from "pixi.js";
+import * as player from "pixi-heresplash";
 import { Behaviour, type SymbolInstance } from "pixi-heresplash";
-import { type Rect, unreachable, UiButton, UiCapture, UiControl, UiGroup, UiHoldButton, type UiNode, UiRoot, UiScope, UiSelector, UiSlider, UiTextField, UiToggle } from "../core";
+import { linkTabs, type Rect, unreachable, UiButton, UiCapture, UiControl, UiGroup, UiHoldButton, type UiNode, UiPager, UiRoot, UiScope, UiSelector, UiSlider, UiTextField, UiToggle, UiViewer } from "../core";
 import { PLUGIN, type UiData } from "./data";
+import { HtmlView } from "./htmlView";
 import { input } from "./input";
 import { TextBox } from "./textBox";
 
@@ -13,8 +15,14 @@ interface Bound {
 	/** in the tree: its clip is shown. A hidden clip keeps its node — a panel shown again has the values it was left with */
 	shown: boolean;
 	offs: (() => void)[];
-	text?: TextBox;
+	/** an HTML element laid over where the clip is drawn */
+	overlay?: TextBox | HtmlView;
+	/** a pager's tab bar, once found */
+	bar?: UiGroup;
 }
+
+/** the player's own keys (Esc = pause …) are the game's while this plugin runs */
+const controlKeys = player as { claimKeys?: (...codes: string[]) => void; releaseKeys?: (...codes: string[]) => void };
 
 const EVERYWHERE = new Rectangle(-1e6, -1e6, 2e6, 2e6);
 
@@ -44,7 +52,7 @@ function shown(clip: Container, upTo: Container): boolean {
  *
  * - what the cursor does to it goes INTO the symbol as Inputs it may have
  *   (`focus`, `down`, `disabled`, `on`, `ratio`, `index`,
- *   `progress`, `editing`, `listening`, `active`, `label`, `current`
+ *   `progress`, `editing`, `listening`, `active`, `scrollable`, `label`, `current`
  *   (the value now — `value` is a bind's own word); triggers
  *   `click`, `changed`) — how the symbol shows them is the symbol's own
  *   business (binds, a state machine);
@@ -54,7 +62,10 @@ function shown(clip: Container, upTo: Container): boolean {
  *   pressed and no menu used it (the moment to show a pause menu).
  *
  * A screen or panel is open while its instance is on stage and visible,
- * the one opened last on top; only the top one takes input.
+ * the one opened last on top; only the top one takes input. A "tabs"
+ * symbol shows one section of its own timeline per page (what is drawn on
+ * that section is the page); an "html" one is a window onto markup or a
+ * web page that is only read.
  */
 export default class Ui extends Behaviour {
 	readonly root = new UiRoot();
@@ -77,6 +88,8 @@ export default class Ui extends Behaviour {
 		this.catcher.on("globalpointermove", this.drag);
 		this.catcher.on("pointerdown", () => void this.root.pointerDown(null));
 		this.root.on("escape", () => void this.clip.emitEvent("escape"));
+		controlKeys.claimKeys?.();
+		globalThis.addEventListener?.("keydown", this.keepFocus);
 		(this.clip as SymbolInstance & { ui?: Ui }).ui = this;
 		this.clip.emitEvent("uiReady", this);
 	}
@@ -85,6 +98,8 @@ export default class Ui extends Behaviour {
 		for (const [clip, b] of [...this.bound]) this.unbind(clip, b);
 		this.mute(null);
 		this.catcher.destroy();
+		controlKeys.releaseKeys?.();
+		globalThis.removeEventListener?.("keydown", this.keepFocus);
 	}
 
 	override onUpdate(dt: number): void {
@@ -95,8 +110,13 @@ export default class Ui extends Behaviour {
 		this.root.update(input.ui, dt);
 		const top = this.root.top;
 		this.mute(top && top !== this.stage && !top.gameInput ? ([...this.bound].find(([, b]) => b.node === top)?.[0] ?? null) : null);
-		for (const [clip, b] of this.bound) b.text?.place(b.shown ? this.pageBox(clip) : null);
+		for (const [clip, b] of this.bound) b.overlay?.place(b.shown ? this.pageBox(clip) : null);
 	}
+
+	/** Tab turns pages here: the browser must not walk its own focus off the page with it (a page without focus gets no keys) */
+	private readonly keepFocus = (e: KeyboardEvent): void => {
+		if (e.key === "Tab") e.preventDefault();
+	};
 
 	/** the control, group or scope a clip is */
 	node(clip: SymbolInstance): UiNode | undefined {
@@ -140,7 +160,14 @@ export default class Ui extends Behaviour {
 			else continue;
 			changed = true;
 		}
-		if (changed) for (const b of this.bound.values()) if (b.node instanceof UiGroup) this.order(b.node);
+		if (!changed) return;
+		for (const b of this.bound.values()) {
+			if (!(b.node instanceof UiGroup)) continue;
+			this.order(b.node);
+			// a pager's tab bar: the "pick one" group right inside it
+			const bar = b.node instanceof UiPager && !b.bar ? b.node.children.find((child): child is UiGroup => child instanceof UiGroup && child.pick === "one") : undefined;
+			if (bar) linkTabs((b.bar = bar), b.node as UiPager);
+		}
 	}
 
 	/** a row left to right, a column top to bottom, a grid row by row — as drawn */
@@ -194,10 +221,13 @@ export default class Ui extends Behaviour {
 				node.value = String(input.controlwrap.getAllMapping(data.controller)[data.button] ?? "");
 				return node;
 			}
+			case "html":
+				return new UiViewer();
 			case "group":
+			case "tabs":
 			case "screen":
 			case "panel": {
-				const node = data.role === "group" ? new UiGroup() : new UiScope();
+				const node = data.role === "group" ? new UiGroup() : data.role === "tabs" ? new UiPager() : new UiScope();
 				node.layout = data.layout;
 				node.columns = data.columns;
 				node.loop = data.loop;
@@ -232,6 +262,7 @@ export default class Ui extends Behaviour {
 		const state = () => {
 			set("disabled", node.disabled);
 			if (node instanceof UiScope) set("active", node.active);
+			if (node instanceof UiPager) set("index", node.index);
 			if (!(node instanceof UiControl)) return;
 			set("focus", node.focused);
 			set("down", node.pressed);
@@ -249,6 +280,9 @@ export default class Ui extends Behaviour {
 			} else if (node instanceof UiCapture) {
 				set("current", node.value);
 				set("listening", node.listening);
+			} else if (node instanceof UiViewer) {
+				set("ratio", node.ratio);
+				set("scrollable", node.limit > 0);
 			}
 		};
 		b.offs.push(node.on("state", state));
@@ -280,9 +314,25 @@ export default class Ui extends Behaviour {
 			clip.on("pointerover", over).on("pointerdown", down).on("pointerup", up).on("pointerupoutside", away);
 			b.offs.push(() => void clip.off("pointerover", over).off("pointerdown", down).off("pointerup", up).off("pointerupoutside", away));
 		}
+		if (node instanceof UiPager) {
+			// one page per section of the symbol's timeline (per frame when it has none)
+			const timeline = clip.timeline;
+			const sections = timeline.sections;
+			node.pages = sections.length || timeline.totalFrames;
+			const show = () => void timeline.gotoAndStop(sections.length ? sections[node.index].start : timeline.frameBase + node.index);
+			b.offs.push(node.on("change", show));
+			show();
+		}
+		if (node instanceof UiViewer) {
+			const host = this.canvasNow()?.parentElement;
+			if (host) b.overlay = new HtmlView(node, host, data.source, data.frameHeight, `#${data.textColor}`);
+			const wheel = (e: FederatedWheelEvent) => void node.scrollBy(e.deltaY);
+			clip.on("wheel", wheel);
+			b.offs.push(() => void clip.off("wheel", wheel));
+		}
 		if (node instanceof UiTextField) {
 			const host = this.canvasNow()?.parentElement;
-			if (host) b.text = new TextBox(node, host, `#${data.textColor}`);
+			if (host) b.overlay = new TextBox(node, host, `#${data.textColor}`);
 		}
 		if (node instanceof UiCapture) {
 			const cw = input.controlwrap;
@@ -314,7 +364,7 @@ export default class Ui extends Behaviour {
 		this.hide(clip, b);
 		this.bound.delete(clip);
 		for (const off of b.offs) off();
-		b.text?.destroy();
+		b.overlay?.destroy();
 	}
 
 	// ------------------------------------------------------------ the pointer

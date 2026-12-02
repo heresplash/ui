@@ -8,7 +8,8 @@
 		"typecheck": "tsc -p tsconfig.core.json && tsc -p tsconfig.json",
 		"test": "vitest run",
 		"check": "pnpm typecheck && pnpm test",
-		"build": "node scripts/build.mjs"
+		"build": "node scripts/build.mjs",
+		"build:library": "node templates/build-library.mjs"
 	},
 	"devDependencies": {
 		"typescript": "^7.0.2",

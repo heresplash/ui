@@ -2,7 +2,7 @@ import type { Layout } from "../core";
 
 export const PLUGIN = "ui";
 
-export type Role = "button" | "toggle" | "slider" | "selector" | "hold" | "text" | "key" | "group" | "screen" | "panel";
+export type Role = "button" | "toggle" | "slider" | "selector" | "hold" | "text" | "key" | "html" | "group" | "tabs" | "screen" | "panel";
 
 /** The plugin's fields, as an export carries them (every field filled in). */
 export interface UiData {
@@ -17,6 +17,8 @@ export interface UiData {
 	seconds: number;
 	maxLength: number;
 	textColor: string;
+	source: string;
+	frameHeight: number;
 	button: string;
 	controller: number;
 	layout: Layout;

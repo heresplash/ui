@@ -50,7 +50,7 @@ export function unreachable(root: UiRoot): UiControl[] {
 			visited.add(key());
 			if (root.focus) seen.add(root.focus);
 			const moves: (() => void)[] = [
-				...DIRS.map((dir) => () => void (root.focus?.keeps(dir) || root.move(dir))),
+				...DIRS.map((dir) => () => void (root.focus?.blocks(dir) || root.move(dir))),
 				...tabs.filter((t) => t.live).flatMap((t) => [() => t.select(t.index + 1), () => t.select(t.index - 1)]),
 			];
 			for (const move of moves) {

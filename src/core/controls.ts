@@ -1,5 +1,5 @@
 import { UiControl } from "./node";
-import { type Dir, direction, type Frame, horizontal, tapped, type UiInput } from "./types";
+import { type Dir, direction, type Frame, horizontal, type Size, tapped, type UiInput } from "./types";
 
 /** confirm, or a click, fires "press". */
 export class UiButton extends UiControl {
@@ -394,5 +394,62 @@ export class UiCapture extends UiControl {
 
 	override activate(): void {
 		this.listen();
+	}
+}
+
+/**
+ * A window onto something taller than itself that is only read — a page
+ * of text, a picture. With the cursor on it, up / down move the view; at
+ * either end the cursor goes on to the next control. The scroll stick
+ * (`ui_scroll`) and the host's wheel move it too.
+ */
+export class UiViewer extends UiControl {
+	/** layout px one press of up / down moves */
+	step = 60;
+	view: () => Size | null = () => null;
+	content: () => Size | null = () => null;
+	private at = 0;
+
+	/** how far down the view is, layout px */
+	get offset(): number {
+		return this.at;
+	}
+
+	get limit(): number {
+		const view = this.view();
+		const content = this.content();
+		return view && content ? Math.max(0, content.h - view.h) : 0;
+	}
+
+	/** 0..1 down the content */
+	get ratio(): number {
+		const limit = this.limit;
+		return limit ? this.at / limit : 0;
+	}
+
+	/** true = it moved */
+	scrollBy(dy: number): boolean {
+		const to = Math.min(this.limit, Math.max(0, this.at + dy));
+		if (to === this.at) return false;
+		this.at = to;
+		this.emit("state");
+		this.emit("scroll", to);
+		return true;
+	}
+
+	override keeps(dir: Dir): boolean {
+		return (dir === "up" && this.at > 0) || (dir === "down" && this.at < this.limit);
+	}
+
+	override blocks(): boolean {
+		return false;
+	}
+
+	override handle(input: UiInput, frame: Frame): boolean {
+		super.handle(input, frame);
+		const dir = direction(input);
+		if (!dir || !this.keeps(dir)) return false;
+		this.scrollBy(dir === "down" ? this.step : -this.step);
+		return true;
 	}
 }

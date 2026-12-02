@@ -127,6 +127,11 @@ export class UiControl extends UiNode {
 		return this.modal;
 	}
 
+	/** a direction the cursor can NEVER leave by (`keeps` may be for now only: a view not yet at its end) */
+	blocks(dir: Dir): boolean {
+		return this.keeps(dir);
+	}
+
 	focusable(): boolean {
 		return !this.disabled;
 	}
@@ -386,6 +391,37 @@ export class UiTabs extends UiGroup {
 	}
 }
 
+/**
+ * Pages the HOST shows one at a time (a timeline's sections, say): this
+ * only keeps which one, and turns it with the shoulder buttons. Its
+ * children are whatever the host has on the page shown.
+ */
+export class UiPager extends UiGroup {
+	pages = 1;
+	private at = 0;
+	override loop = true;
+
+	get index(): number {
+		return this.at;
+	}
+
+	select(index: number): void {
+		const n = Math.max(1, this.pages);
+		const to = this.loop ? ((index % n) + n) % n : Math.min(Math.max(0, index), n - 1);
+		if (to === this.at) return;
+		this.at = to;
+		this.emit("state");
+		this.emit("change", to);
+	}
+
+	override handle(input: UiInput): boolean {
+		const turn = (tapped(input, "nextTab") ? 1 : 0) - (tapped(input, "prevTab") ? 1 : 0);
+		if (!turn) return false;
+		this.select(this.at + turn);
+		return true;
+	}
+}
+
 /** A root the cursor never leaves: a screen, or a panel opened over one. */
 export class UiScope extends UiGroup {
 	host: UiHost | null = null;
@@ -447,7 +483,7 @@ export class UiToggle extends UiControl {
 }
 
 /** A tab bar (a `pick = "one"` group) and its pages turn together. */
-export function linkTabs(bar: UiGroup, tabs: UiTabs): void {
+export function linkTabs(bar: UiGroup, tabs: UiTabs | UiPager): void {
 	const toggles = () => bar.children.filter((child): child is UiToggle => child instanceof UiToggle);
 	toggles()[tabs.index]?.set(true);
 	bar.on("change", (index) => tabs.select(toggles().indexOf(bar.children[index as number] as UiToggle)));

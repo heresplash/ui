@@ -37,9 +37,33 @@ function textFiles(dir, base = dir, out = {}) {
 	return out;
 }
 
-/** installs the built plugin (`pnpm build` → dist/plugin) and enables it in the open document */
+/** the template symbols by role → the name each has in the Library folder "ui" */
+export const TEMPLATES = { button: "Button", hold: "Hold Button", toggle: "Toggle", tab: "Tab", slider: "Slider", selector: "Selector", text: "Text Field", key: "Key Row", html: "HTML View" };
+
+/**
+ * Installs the built plugin (`pnpm build` → dist/plugin) and enables it in
+ * the open document: its fields, its entry script and its template
+ * symbols (Library › ui) → the templates' ids by role.
+ */
 export async function enablePlugin(ed) {
 	await ed.run("plugin.import", textFiles(join(ROOT, "dist/plugin")));
+	await ed.run("plugin.enable", PLUGIN);
+	const library = Object.values((await ed.doc()).library);
+	return Object.fromEntries(
+		Object.entries(TEMPLATES).map(([role, name]) => {
+			const symbol = library.find((s) => s.name === name && s.folder === FOLDER);
+			if (!symbol) throw new Error(`The UI plugin did not bring the template "${name}"`);
+			return [role, symbol.id];
+		})
+	);
+}
+
+/** the plugin without its Library — only for drawing that Library (build-library.mjs) */
+export async function enablePluginBare(ed) {
+	const files = textFiles(join(ROOT, "dist/plugin"));
+	const { library: _none, ...manifest } = JSON.parse(files["plugin.json"]);
+	delete files["library.json"];
+	await ed.run("plugin.import", { ...files, "plugin.json": JSON.stringify(manifest) });
 	await ed.run("plugin.enable", PLUGIN);
 }
 
@@ -86,6 +110,42 @@ export function tools(ed) {
 			const before = await keys();
 			await ed.run("library.placeInstance", symbolId, x, y);
 			return t.own(before, name);
+		},
+		/**
+		 * Makes the edited timeline `names.length` frames long, one named
+		 * section per frame — the pages of a "tabs" symbol. Call it before
+		 * `placeOn`; what `place` adds afterwards is on every page.
+		 */
+		async pages(names) {
+			await ed.run("timeline.goto", 0);
+			await ed.run("timeline.selectTime", 0);
+			for (let i = 1; i < names.length; i++) await ed.run("timeline.insertFrame");
+			await ed.run("layer.add", "section");
+			const sections = (await ed.state()).layers.find((l) => l.type === "section").id;
+			for (let i = 0; i < names.length; i++) {
+				await ed.run("timeline.selectLayer", sections);
+				await ed.run("timeline.goto", i);
+				if (i) await ed.run("timeline.insertBlankKeyframe");
+				await ed.run("timeline.setSection", sections, i, names[i]);
+			}
+			await ed.run("timeline.goto", 0);
+		},
+		/** like `place`, but the instance is on page `page` only (`pages` = how many there are) */
+		async placeOn(page, pages, symbolId, x, y, name) {
+			const layer = await t.newLayer(`${name} (free)`);
+			await ed.run("timeline.selectLayer", layer);
+			await ed.run("timeline.goto", page);
+			if (page) await ed.run("timeline.insertBlankKeyframe");
+			const before = await keys();
+			await ed.run("library.placeInstance", symbolId, x, y);
+			const at = await t.own(before, name);
+			if (page < pages - 1) {
+				await ed.run("timeline.selectLayer", at.layerId);
+				await ed.run("timeline.goto", page + 1);
+				await ed.run("timeline.insertBlankKeyframe");
+			}
+			await ed.run("timeline.goto", 0);
+			return at;
 		},
 		/** a text on a new object layer `name` (so a formula can write it) */
 		async ownText(name, x, y, w, s, style) {
@@ -299,5 +359,48 @@ export async function buildKit(ed) {
 	);
 	await t.ui({ symbolId: key }, { role: "key" });
 
-	return { button, hold, toggle, slider, selector, text: textField, key };
+	// ---------------------------------------------------------------- Tab (a toggle of a tab bar: a "pick one" group)
+	const small = await face(150, 44);
+	const tab = await t.symbol(
+		"Tab",
+		async (id) => {
+			await t.inputs(id, [...STATES, ["on", "switch"], ["label", "text", "Tab"]]);
+			const ring = await t.place(small.ringId, 0, 0, "ring");
+			const body = await t.place(small.faceId, 0, 0, "face");
+			const label = await t.ownText("label", -70, -12, 140, "Tab", { size: 18, align: "center" });
+			await t.binds([
+				[ring, "alpha", fade("focus")],
+				[body, "tint", `if(on, ${COLORS.faceOn}, ${COLORS.well})`],
+				[label, "text", "label"],
+				[label, "textColor", `if(on, ${COLORS.ink}, ${COLORS.dim})`],
+			]);
+		},
+		FOLDER
+	);
+	await t.ui({ symbolId: tab }, { role: "toggle" });
+
+	// ---------------------------------------------------------------- HTML view (the HTML itself is the browser's, laid over "field")
+	const VIEW = { w: 360, h: 220 };
+	const viewBox = await part("HTML view box", () => t.shape(roundRect(-VIEW.w / 2, -VIEW.h / 2, VIEW.w, VIEW.h, 8), "#ffffff"));
+	const viewRing = await part("HTML view ring", () => t.shape(frame(-VIEW.w / 2 - 3, -VIEW.h / 2 - 3, VIEW.w + 6, VIEW.h + 6, 10, 4), COLORS.ring));
+	const thumbId = await part("HTML view thumb", () => t.shape(roundRect(-3, 0, 6, 50, 3), "#ffffff"));
+	const html = await t.symbol(
+		"HTML View",
+		async (id) => {
+			await t.inputs(id, [["focus", "switch"], ["ratio", "number", 0], ["scrollable", "switch", true]]);
+			const ring = await t.place(viewRing, 0, 0, "ring");
+			const field = await t.place(viewBox, 0, 0, "field");
+			const thumb = await t.place(thumbId, VIEW.w / 2 + 12, -VIEW.h / 2, "thumb");
+			await t.binds([
+				[ring, "alpha", fade("focus")],
+				[field, "tint", COLORS.well],
+				[thumb, "y", `${-VIEW.h / 2} + smooth(ratio, 0.05) * ${VIEW.h - 50}`],
+				[thumb, "alpha", `if(scrollable, if(focus, 1, 0.45), 0)`],
+			]);
+		},
+		FOLDER
+	);
+	await t.ui({ symbolId: html }, { role: "html" });
+
+	return { button, hold, toggle, tab, slider, selector, text: textField, key, html };
 }

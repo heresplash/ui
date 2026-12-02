@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { linkTabs, NO_INPUT, type Rect, UiButton, UiCapture, UiDropdown, UiGroup, UiHoldButton, type UiInput, UiRoot, UiScope, UiScroll, UiSelector, UiSlider, UiTabs, UiTextField, UiToggle, unreachable } from "../src/core";
+import { linkTabs, NO_INPUT, type Rect, UiButton, UiCapture, UiDropdown, UiGroup, UiHoldButton, type UiInput, UiPager, UiRoot, UiScope, UiScroll, UiSelector, UiSlider, UiTabs, UiTextField, UiToggle, UiViewer, unreachable } from "../src/core";
 
 const tap = (...buttons: string[]): UiInput => ({ ui_tap: buttons, ui_pressing: buttons, ui_repeat: [] });
 const hold = (...buttons: string[]): UiInput => ({ ui_tap: [], ui_pressing: buttons, ui_repeat: [] });
@@ -348,5 +348,53 @@ describe("scroll", () => {
 		expect(scroll.y).toBe(40);
 		root.update({ ...NO_INPUT, ui_scroll: { x: 0, y: 1 } }, 10000);
 		expect(scroll.y).toBe(300);
+	});
+});
+
+describe("pages the host shows", () => {
+	it("turn with the shoulder buttons and with their tab bar", () => {
+		const root = new UiRoot();
+		const scope = new UiScope();
+		const pager = scope.add(new UiPager());
+		pager.pages = 3;
+		const bar = pager.add(new UiGroup());
+		bar.layout = "row";
+		bar.pick = "one";
+		const toggles = [0, 1, 2].map(() => bar.add(new UiToggle()));
+		linkTabs(bar, pager);
+		const seen: unknown[] = [];
+		pager.on("change", (i) => seen.push(i));
+		root.open(scope);
+		root.update(tap("nextTab"));
+		root.update(tap("prevTab"));
+		root.update(tap("prevTab"));
+		expect([pager.index, toggles[2].checked, seen]).toEqual([2, true, [1, 0, 2]]);
+		root.update(tap("right"));
+		root.update(tap("confirm"));
+		expect(pager.index).toBe(1);
+	});
+});
+
+describe("a viewer", () => {
+	it("scrolls with up / down and lets the cursor go at either end", () => {
+		const root = new UiRoot();
+		const scope = new UiScope();
+		scope.add(button("above"));
+		const viewer = scope.add(new UiViewer());
+		scope.add(button("below"));
+		viewer.view = () => ({ w: 100, h: 100 });
+		viewer.content = () => ({ w: 100, h: 200 });
+		root.open(scope);
+		root.update(tap("down"));
+		expect(root.focus).toBe(viewer);
+		root.update(tap("down"));
+		root.update(tap("down"));
+		expect([viewer.offset, viewer.ratio, root.focus]).toEqual([100, 1, viewer]);
+		root.update(tap("down"));
+		expect(at(root)).toBe("below");
+		root.update(tap("up"));
+		root.update({ ...NO_INPUT, ui_scroll: { x: 0, y: -1 } }, 50);
+		expect(viewer.offset).toBeCloseTo(46);
+		expect(unreachable(root)).toEqual([]);
 	});
 });

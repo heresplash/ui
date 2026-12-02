@@ -1,0 +1,29 @@
+import type { Layout } from "../core";
+
+export const PLUGIN = "ui";
+
+export type Role = "button" | "toggle" | "slider" | "selector" | "hold" | "text" | "key" | "group" | "screen" | "panel";
+
+/** The plugin's fields, as an export carries them (every field filled in). */
+export interface UiData {
+	role: Role;
+	label: string;
+	value: string;
+	disabled: boolean;
+	options: string;
+	min: number;
+	max: number;
+	step: number;
+	seconds: number;
+	maxLength: number;
+	textColor: string;
+	button: string;
+	controller: number;
+	layout: Layout;
+	columns: number;
+	loop: boolean;
+	pickOne: boolean;
+	closeOnCancel: boolean;
+	closeOnOutside: boolean;
+	gameInput: boolean;
+}

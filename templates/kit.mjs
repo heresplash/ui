@@ -1,0 +1,303 @@
+// The template symbols of the UI kit, drawn through the editor's own
+// commands (`ed` = demos/_tools/editor.mjs `openEditor()`), in the open
+// document. Each template is a symbol whose INPUTS are its whole contract
+// with the plugin: the entry script writes `focus`, `down`, `on`, `ratio`
+// … into them, and layers inside follow by binds. Change the art and the
+// binds as you like; keep the Inputs you still want to hear about.
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+export const PLUGIN = "ui";
+export const COLORS = { face: "#34467f", faceOn: "#4f6fd0", off: "#4a4f66", ring: "#ffd166", ink: "#ffffff", dim: "#9aa0b8", well: "#141a30", fill: "#3ddc84" };
+
+const roundRect = (x, y, w, h, r, n = 6) => {
+	const pts = [];
+	const corner = (cx, cy, a0) => {
+		for (let i = 0; i <= n; i++) {
+			const a = a0 + (i / n) * (Math.PI / 2);
+			pts.push(cx + r * Math.cos(a), cy + r * Math.sin(a));
+		}
+	};
+	corner(x + w - r, y + r, -Math.PI / 2);
+	corner(x + w - r, y + h - r, 0);
+	corner(x + r, y + h - r, Math.PI / 2);
+	corner(x + r, y + r, Math.PI);
+	return pts;
+};
+const frame = (x, y, w, h, r, t) => [roundRect(x - t, y - t, w + 2 * t, h + 2 * t, r + t), roundRect(x, y, w, h, r).reduceRight((acc, _v, i, a) => (i % 2 ? acc : [...acc, a[i], a[i + 1]]), [])];
+
+function textFiles(dir, base = dir, out = {}) {
+	for (const name of readdirSync(dir)) {
+		const path = join(dir, name);
+		if (statSync(path).isDirectory()) textFiles(path, base, out);
+		else out[relative(base, path).split("\\").join("/")] = readFileSync(path, "utf8");
+	}
+	return out;
+}
+
+/** installs the built plugin (`pnpm build` → dist/plugin) and enables it in the open document */
+export async function enablePlugin(ed) {
+	await ed.run("plugin.import", textFiles(join(ROOT, "dist/plugin")));
+	await ed.run("plugin.enable", PLUGIN);
+}
+
+/** the small helpers every kit / demo build needs, on the edited timeline */
+export function tools(ed) {
+	const keys = async () => (await ed.elements()).map((e) => e.key);
+	const newest = async (before) => (await ed.elements()).find((e) => !before.includes(e.key));
+	const t = {
+		async newLayer(name, type = "vector") {
+			await ed.run("layer.add", type);
+			const id = (await ed.state()).activeLayerId;
+			await ed.run("layer.rename", id, name);
+			return id;
+		},
+		shape: (rings, fill, stroke) => ed.run("draw.addShape", { rings: Array.isArray(rings[0]) ? rings : [rings], fill, ...(stroke ? { stroke } : {}) }),
+		async text(x, y, w, s, { size = 20, bold = true, color = COLORS.ink, align = "left" } = {}) {
+			await ed.run("editor.set", { fontSize: size, textBold: bold, textAlign: align });
+			await ed.run("color.setPrimary", color);
+			await ed.run("draw.addText", x, y, w, s);
+			await ed.run("selection.deselect");
+		},
+		/** the object just made gets an OBJECT layer named `name` → that layer's id */
+		async own(before, name) {
+			const el = await newest(before);
+			await ed.run("selection.set", [el.key]);
+			await ed.run("instance.setName", name);
+			await ed.run("selection.deselect");
+			const layerId = (await ed.state()).layers.find((l) => l.name === name).id;
+			return { layerId, elementId: el.key.split("/")[1], key: el.key };
+		},
+		/** a symbol drawn by `draw()` around its own (0, 0) → its id */
+		async symbol(name, draw, folder) {
+			await ed.run("symbol.new", name);
+			const id = (await ed.state()).editingSymbol;
+			await draw(id);
+			await ed.run("selection.deselect");
+			await ed.run("symbol.closeTab");
+			if (folder) await ed.run("symbol.setFolder", [id], folder);
+			return id;
+		},
+		/** an instance on a new object layer `name` → {layerId, elementId} */
+		async place(symbolId, x, y, name) {
+			await t.newLayer(`${name} (free)`);
+			const before = await keys();
+			await ed.run("library.placeInstance", symbolId, x, y);
+			return t.own(before, name);
+		},
+		/** a text on a new object layer `name` (so a formula can write it) */
+		async ownText(name, x, y, w, s, style) {
+			await t.newLayer(`${name} (free)`);
+			const before = await keys();
+			await t.text(x, y, w, s, style);
+			return t.own(before, name);
+		},
+		async inputs(owner, rows) {
+			for (const [name, type, value] of rows) {
+				const id = `in_${owner ?? "main"}_${name}`;
+				await ed.run("values.addInput", type, { owner, name, id });
+				if (value !== undefined) await ed.run("values.update", id, { default: value }, owner);
+			}
+		},
+		binds: async (list) => {
+			for (const [at, channel, formula] of list) await ed.run("bind.set", { layerId: at.layerId }, channel, formula, { createInputs: false });
+		},
+		/** plugin fields of a symbol (`{symbolId}`) or a placed instance (`{layerId, elementId}`) */
+		async ui(target, values) {
+			const where = target.symbolId ? { kind: "symbol", symbolId: target.symbolId } : { kind: "instance", layerId: target.layerId, elementId: target.elementId };
+			for (const [key, value] of Object.entries(values)) await ed.run("plugin.setField", where, PLUGIN, key, value);
+		},
+	};
+	return t;
+}
+
+const GLIDE = 0.08;
+const fade = (input) => `smooth(if(${input}, 1, 0), ${GLIDE})`;
+const STATES = [["focus", "switch"], ["down", "switch"], ["disabled", "switch"]];
+const FOLDER = "ui";
+const PARTS = "ui/parts";
+
+/**
+ * Draws the kit into the open document (the plugin must be enabled) →
+ * the template symbols' ids by role.
+ */
+export async function buildKit(ed) {
+	const t = tools(ed);
+	const part = (name, draw) => t.symbol(name, draw, PARTS);
+	const face = async (w, h, { label = "", ring = true } = {}) => {
+		const faceId = await part(`Face ${w}x${h}`, () => t.shape(roundRect(-w / 2, -h / 2, w, h, 12), "#ffffff"));
+		const ringId = ring ? await part(`Ring ${w}x${h}`, () => t.shape(frame(-w / 2 - 3, -h / 2 - 3, w + 6, h + 6, 14, 4), COLORS.ring)) : null;
+		return { faceId, ringId, label };
+	};
+
+	// ---------------------------------------------------------------- Button
+	const big = await face(220, 56);
+	const button = await t.symbol(
+		"Button",
+		async (id) => {
+			await t.inputs(id, [...STATES, ["label", "text", "Button"]]);
+			const ring = await t.place(big.ringId, 0, 0, "ring");
+			const body = await t.place(big.faceId, 0, 0, "face");
+			const label = await t.ownText("label", -100, -13, 200, "Button", { align: "center" });
+			await t.binds([
+				[ring, "alpha", fade("focus")],
+				[body, "tint", `if(disabled, ${COLORS.off}, if(focus, ${COLORS.faceOn}, ${COLORS.face}))`],
+				[body, "scaleX", `smooth(if(down, 0.95, 1), 0.05)`],
+				[body, "scaleY", `smooth(if(down, 0.9, 1), 0.05)`],
+				[label, "text", "label"],
+				[label, "textColor", `if(disabled, ${COLORS.dim}, ${COLORS.ink})`],
+			]);
+		},
+		FOLDER
+	);
+	await t.ui({ symbolId: button }, { role: "button" });
+
+	// ---------------------------------------------------------------- Hold button
+	const barId = await part("Hold bar", () => t.shape(roundRect(0, -3, 196, 6, 3), COLORS.fill));
+	const hold = await t.symbol(
+		"Hold Button",
+		async (id) => {
+			await t.inputs(id, [...STATES, ["progress", "number", 0], ["label", "text", "Hold"]]);
+			const ring = await t.place(big.ringId, 0, 0, "ring");
+			const body = await t.place(big.faceId, 0, 0, "face");
+			const bar = await t.place(barId, -98, 20, "bar");
+			const label = await t.ownText("label", -100, -16, 200, "Hold", { align: "center" });
+			await t.binds([
+				[ring, "alpha", fade("focus")],
+				[body, "tint", `if(disabled, ${COLORS.off}, if(focus, ${COLORS.faceOn}, ${COLORS.face}))`],
+				[bar, "scaleX", "progress"],
+				[label, "text", "label"],
+			]);
+		},
+		FOLDER
+	);
+	await t.ui({ symbolId: hold }, { role: "hold" });
+
+	// ---------------------------------------------------------------- Toggle
+	const boxId = await part("Check box", () => t.shape(roundRect(-18, -18, 36, 36, 8), "#ffffff"));
+	const boxRing = await part("Check ring", () => t.shape(frame(-21, -21, 42, 42, 10, 4), COLORS.ring));
+	const tickId = await part("Check tick", () => t.shape([-11, 0, -4, 8, 12, -9, 8, -13, -4, 1, -8, -4], COLORS.fill));
+	const toggle = await t.symbol(
+		"Toggle",
+		async (id) => {
+			await t.inputs(id, [...STATES, ["on", "switch"], ["label", "text", "Toggle"]]);
+			const ring = await t.place(boxRing, 0, 0, "ring");
+			const box = await t.place(boxId, 0, 0, "box");
+			const tick = await t.place(tickId, 0, 0, "tick");
+			const label = await t.ownText("label", 30, -13, 220, "Toggle");
+			await t.binds([
+				[ring, "alpha", fade("focus")],
+				[box, "tint", `if(disabled, ${COLORS.off}, ${COLORS.well})`],
+				[box, "scaleX", `smooth(if(down, 0.88, 1), 0.05)`],
+				[box, "scaleY", `smooth(if(down, 0.88, 1), 0.05)`],
+				[tick, "alpha", fade("on")],
+				[tick, "scaleX", `smooth(if(on, 1, 0.3), 0.1)`],
+				[tick, "scaleY", `smooth(if(on, 1, 0.3), 0.1)`],
+				[label, "text", "label"],
+				[label, "textColor", `if(disabled, ${COLORS.dim}, ${COLORS.ink})`],
+			]);
+		},
+		FOLDER
+	);
+	await t.ui({ symbolId: toggle }, { role: "toggle" });
+
+	// ---------------------------------------------------------------- Slider (the track runs from x 0 to 200)
+	const trackId = await part("Slider track", () => t.shape(roundRect(0, -5, 200, 10, 5), "#ffffff"));
+	const fillId = await part("Slider fill", () => t.shape(roundRect(0, -5, 200, 10, 5), COLORS.fill));
+	const knobId = await part("Slider knob", () => t.shape(roundRect(-9, -16, 18, 32, 7), "#ffffff"));
+	const knobRing = await part("Slider knob ring", () => t.shape(frame(-12, -19, 24, 38, 9, 4), COLORS.ring));
+	const slider = await t.symbol(
+		"Slider",
+		async (id) => {
+			await t.inputs(id, [...STATES, ["ratio", "number", 0], ["current", "number", 0], ["label", "text", "Slider"]]);
+			const track = await t.place(trackId, 0, 0, "track");
+			const fill = await t.place(fillId, 0, 0, "fill");
+			const ring = await t.place(knobRing, 0, 0, "ring");
+			const knob = await t.place(knobId, 0, 0, "knob");
+			const label = await t.ownText("label", 0, -44, 150, "Slider", { size: 16 });
+			const number = await t.ownText("number", 150, -44, 50, "0", { size: 16, align: "right", color: COLORS.dim });
+			await t.binds([
+				[track, "tint", COLORS.well],
+				[fill, "scaleX", `smooth(ratio, 0.05)`],
+				[knob, "x", `smooth(ratio, 0.05) * 200`],
+				[ring, "x", `smooth(ratio, 0.05) * 200`],
+				[ring, "alpha", fade("focus")],
+				[knob, "tint", `if(disabled, ${COLORS.off}, #ffffff)`],
+				[label, "text", "label"],
+				[number, "text", "text(current, 1)"],
+			]);
+		},
+		FOLDER
+	);
+	await t.ui({ symbolId: slider }, { role: "slider" });
+
+	// ---------------------------------------------------------------- Selector
+	const mid = await face(220, 44);
+	const arrowId = await part("Selector arrow", () => t.shape([-6, 0, 5, -9, 5, 9], "#ffffff"));
+	const selector = await t.symbol(
+		"Selector",
+		async (id) => {
+			await t.inputs(id, [...STATES, ["current", "text", "Option"], ["label", "text", ""]]);
+			const ring = await t.place(mid.ringId, 0, 0, "ring");
+			const body = await t.place(mid.faceId, 0, 0, "face");
+			const left = await t.place(arrowId, -92, 0, "left");
+			const right = await t.place(arrowId, 92, 0, "right");
+			const value = await t.ownText("value", -80, -12, 160, "Option", { size: 18, align: "center" });
+			const label = await t.ownText("label", -110, -48, 220, "Label", { size: 16 });
+			await ed.run("element.setTransforms", { [right.key]: [-1, 0, 0, 1, 92, 0] });
+			await t.binds([
+				[ring, "alpha", fade("focus")],
+				[body, "tint", `if(disabled, ${COLORS.off}, ${COLORS.well})`],
+				[left, "alpha", `if(focus, 1, 0.35)`],
+				[right, "alpha", `if(focus, 1, 0.35)`],
+				[value, "text", "current"],
+				[label, "text", "label"],
+			]);
+		},
+		FOLDER
+	);
+	await t.ui({ symbolId: selector }, { role: "selector" });
+
+	// ---------------------------------------------------------------- Text field (the text itself is the browser's, laid over "field")
+	const fieldId = await part("Text field box", () => t.shape(roundRect(-110, -22, 220, 44, 8), "#ffffff"));
+	const textField = await t.symbol(
+		"Text Field",
+		async (id) => {
+			await t.inputs(id, [...STATES, ["editing", "switch"], ["current", "text", ""], ["label", "text", ""]]);
+			const ring = await t.place(mid.ringId, 0, 0, "ring");
+			const field = await t.place(fieldId, 0, 0, "field");
+			const label = await t.ownText("label", -110, -48, 220, "Label", { size: 16 });
+			await t.binds([
+				[ring, "alpha", `smooth(if(editing, 1, if(focus, 0.55, 0)), ${GLIDE})`],
+				[field, "tint", `if(disabled, ${COLORS.off}, if(editing, #000000, ${COLORS.well}))`],
+				[label, "text", "label"],
+			]);
+		},
+		FOLDER
+	);
+	await t.ui({ symbolId: textField }, { role: "text" });
+
+	// ---------------------------------------------------------------- Key row (change a control)
+	const key = await t.symbol(
+		"Key Row",
+		async (id) => {
+			await t.inputs(id, [...STATES, ["listening", "switch"], ["current", "text", ""], ["label", "text", "Key"]]);
+			const ring = await t.place(mid.ringId, 0, 0, "ring");
+			const body = await t.place(mid.faceId, 0, 0, "face");
+			const label = await t.ownText("label", -98, -12, 90, "Key", { size: 18 });
+			const value = await t.ownText("value", -8, -12, 106, "Key", { size: 18, align: "right", color: COLORS.ring });
+			await t.binds([
+				[ring, "alpha", fade("focus")],
+				[body, "tint", `if(listening, #7a3fc0, if(focus, ${COLORS.faceOn}, ${COLORS.face}))`],
+				[label, "text", "label"],
+				[value, "text", `if(listening, "press…", current)`],
+			]);
+		},
+		FOLDER
+	);
+	await t.ui({ symbolId: key }, { role: "key" });
+
+	return { button, hold, toggle, slider, selector, text: textField, key };
+}

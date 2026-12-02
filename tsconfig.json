@@ -1,0 +1,33 @@
+{
+	"compilerOptions": {
+		"target": "ES2022",
+		"module": "ESNext",
+		"moduleResolution": "Bundler",
+		"lib": [
+			"ES2022",
+			"DOM"
+		],
+		"types": [],
+		"strict": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
+		"noImplicitOverride": true,
+		"noEmit": true,
+		"skipLibCheck": true,
+		"paths": {
+			"pixi-heresplash": [
+				"../hm05/packages/pixi-heresplash/dist/index.d.ts"
+			],
+			"pixi.js": [
+				"../hm05/packages/pixi-heresplash/node_modules/pixi.js"
+			],
+			"controlwrap": [
+				"../../hocti_projects/domgameonline/libs/controlwrap/dist/src/index.d.ts"
+			]
+		}
+	},
+	"include": [
+		"src",
+		"test"
+	]
+}

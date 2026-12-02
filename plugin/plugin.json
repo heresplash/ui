@@ -1,0 +1,32 @@
+{
+	"id": "ui",
+	"name": "UI",
+	"version": "0.1.0",
+	"description": "Buttons, toggles, sliders, text fields, menus and panels that a keyboard, a gamepad or the pointer can drive. A symbol that uses it is a control; what the cursor does to it arrives as the symbol's Inputs.",
+	"fields": [
+		{ "key": "role", "type": "string", "options": ["button", "toggle", "slider", "selector", "hold", "text", "key", "group", "screen", "panel"], "default": "button", "label": "Role", "hint": "What this symbol is. group = a row / column / grid of controls; screen / panel = a menu that takes every input while it is shown" },
+		{ "key": "label", "type": "string", "default": "", "label": "Label", "hint": "Given to the symbol's Input named label" },
+		{ "key": "value", "type": "string", "default": "", "label": "Value", "hint": "Where it starts: on / off, a number, an option, a text" },
+		{ "key": "disabled", "type": "boolean", "default": false, "label": "Disabled", "hint": "Shown, but the cursor skips it" },
+
+		{ "key": "options", "type": "string", "default": "", "label": "Options", "hint": "selector: the choices, separated by commas" },
+		{ "key": "min", "type": "number", "default": 0, "label": "Min", "hint": "slider" },
+		{ "key": "max", "type": "number", "default": 1, "label": "Max", "hint": "slider" },
+		{ "key": "step", "type": "number", "default": 0.1, "min": 0, "label": "Step", "hint": "slider: how far one press of left / right moves it" },
+		{ "key": "seconds", "type": "number", "default": 1, "min": 0.05, "label": "Hold seconds", "hint": "hold: how long confirm is held before it fires" },
+		{ "key": "maxLength", "type": "integer", "default": 64, "min": 1, "label": "Max length", "hint": "text" },
+		{ "key": "textColor", "type": "color", "default": "ffffff", "label": "Text colour", "hint": "text: the colour of what is typed" },
+		{ "key": "button", "type": "string", "default": "", "label": "Game button", "hint": "key: the button of the game this row changes (up, down, hit …)" },
+		{ "key": "controller", "type": "integer", "default": 0, "min": 0, "label": "Controller", "hint": "key: whose button — keyboard players 0–3, gamepads 100–103" },
+
+		{ "key": "layout", "type": "string", "options": ["column", "row", "grid", "free"], "default": "column", "label": "Layout", "hint": "group / screen / panel: how the cursor walks what is inside. free = to the nearest control in the pressed direction" },
+		{ "key": "columns", "type": "integer", "default": 2, "min": 1, "label": "Columns", "hint": "grid" },
+		{ "key": "loop", "type": "boolean", "default": false, "label": "Loop", "hint": "The cursor leaving one end comes back at the other" },
+		{ "key": "pickOne", "type": "boolean", "default": false, "label": "Pick one", "hint": "group: exactly one toggle inside is on (radio buttons, a tab bar)" },
+		{ "key": "closeOnCancel", "type": "boolean", "default": true, "label": "Cancel closes", "hint": "screen / panel: cancel or Esc hides it" },
+		{ "key": "closeOnOutside", "type": "boolean", "default": false, "label": "Outside click closes", "hint": "screen / panel" },
+		{ "key": "gameInput", "type": "boolean", "default": false, "label": "Game keeps input", "hint": "screen / panel: the game underneath still gets its input (a HUD)" }
+	],
+	"scripts": ["scripts/Ui.js"],
+	"entry": "scripts/Ui.js"
+}

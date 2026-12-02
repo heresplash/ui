@@ -10,7 +10,8 @@ import { DIRS } from "./types";
  */
 export function unreachable(root: UiRoot): UiControl[] {
 	const top = root.top;
-	if (!top) return [];
+	// an open drop-down or a text being typed holds the cursor for now; nothing is cut off for good
+	if (!top || root.focus?.modal) return [];
 	const controls: UiControl[] = [];
 	const groups: UiGroup[] = [];
 	const collect = (node: UiNode): void => {
@@ -22,7 +23,7 @@ export function unreachable(root: UiRoot): UiControl[] {
 	};
 	collect(top);
 	const tabs = groups.filter((group): group is UiTabs => group instanceof UiTabs);
-	const saved = { focus: root.focus, cursors: groups.map((group) => group.cursor), pages: tabs.map((t) => t.index) };
+	const saved = { focus: root.focus, cursors: groups.map((group) => group.cursor), pages: tabs.map((t) => t.index), views: groups.map((group) => group.scroll && { ...group.scroll }) };
 	const quiet = <T>(run: () => T): T => {
 		const emits = [...groups, ...controls].map((node) => [node, node.emit] as const);
 		for (const [node] of emits) node.emit = () => {};
@@ -40,6 +41,8 @@ export function unreachable(root: UiRoot): UiControl[] {
 		tabs.forEach((t, i) => t.select(pages[i]));
 		root.setFocus(focus);
 	};
+	const touched = root.touched;
+	root.touched = true;
 	quiet(() => {
 		root.treeChanged();
 		const queue: { focus: UiControl | null; pages: number[] }[] = [{ focus: root.focus, pages: tabs.map((t) => t.index) }];
@@ -62,7 +65,12 @@ export function unreachable(root: UiRoot): UiControl[] {
 		}
 		tabs.forEach((t, i) => t.select(saved.pages[i]));
 		root.setFocus(saved.focus);
-		groups.forEach((group, i) => (group.cursor = saved.cursors[i]));
+		groups.forEach((group, i) => {
+			group.cursor = saved.cursors[i];
+			const view = saved.views[i];
+			if (group.scroll && view) Object.assign(group.scroll, { x: view.x, y: view.y, byReader: view.byReader });
+		});
 	});
+	root.touched = touched;
 	return controls.filter((control) => !control.disabled && !seen.has(control));
 }

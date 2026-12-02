@@ -45,6 +45,20 @@ function nearest(list: UiNode[], from: Rect | null, axis: "x" | "y"): UiNode | u
 	return best;
 }
 
+/** the first in reading order: the top-most row, then the left-most in it */
+function topLeft(list: UiNode[]): UiNode | undefined {
+	let best: UiNode | undefined;
+	let bestBox: Rect | null = null;
+	for (const node of list) {
+		const box = node.box();
+		if (!box) continue;
+		const above = bestBox && box.y + box.h / 2 < bestBox.y;
+		const sameRow = bestBox && Math.abs(box.y - bestBox.y) < Math.min(box.h, bestBox.h) / 2;
+		if (!bestBox || above || (sameRow && box.x < bestBox.x)) [best, bestBox] = [node, box];
+	}
+	return best;
+}
+
 export abstract class UiNode {
 	name = "";
 	parent: UiGroup | null = null;
@@ -289,7 +303,7 @@ export class UiGroup extends UiNode {
 		const kept = this.pick === "one" ? this.children[this.picked] : this.cursor;
 		const last = kept && list.includes(kept) ? kept : undefined;
 		let pick: UiNode | undefined;
-		if (dir === null) pick = last;
+		if (dir === null) pick = last ?? (this.layout === "free" ? topLeft(list) : undefined);
 		else if (this.layout === "free") pick = (from && this.closest(list, from)) ?? last;
 		else if (this.layout === "grid") {
 			const all = this.shown();

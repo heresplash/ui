@@ -1,29 +1,33 @@
 {
 	"kind": "hm05-library",
 	"ids": [
-		"-Yn4VWVAoUtm",
-		"T30k0tZ6P8We",
-		"Q25OfxIA8gIQ",
-		"QqRiyChl9-uF",
-		"vU2vbWb1srgT",
-		"5ZG2r6c_NKqi",
-		"vPDg_eUIzrXD",
-		"qz_VSMmFz3XF",
-		"QfrSg2Z5rulx"
+		"ExQZq1BXE61I",
+		"EqnijE9EK6OL",
+		"v6Znt6RdOseQ",
+		"JTu888_ooMmo",
+		"UuTb6cnGRbit",
+		"Ov56AZkmgIqn",
+		"wD2hF-_sf5_R",
+		"vl1clHLdVNCN",
+		"pKmLvbvCkkxp",
+		"GxWDnX6D7bxk",
+		"j530mTZgtrwp",
+		"Yau92pqhJWW2",
+		"7nJ-7VY4HAaM"
 	],
 	"symbols": {
-		"-Yn4VWVAoUtm": {
-			"id": "-Yn4VWVAoUtm",
+		"ExQZq1BXE61I": {
+			"id": "ExQZq1BXE61I",
 			"name": "Button",
 			"scenes": [
 				{
-					"id": "4ZzcO9oc9hug",
+					"id": "UyRzdNFKkjN2",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "MBh9w1BeetJ7",
+								"id": "_ON9bNADZppg",
 								"name": "label",
 								"type": "vector",
 								"visible": true,
@@ -38,7 +42,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "DQHSIlnWJTxC",
+												"id": "YjRuFYxcBTRy",
 												"type": "text",
 												"transform": [
 													1,
@@ -77,13 +81,13 @@
 									"kind": "text"
 								},
 								"binds": {
-									"text": "$(in_-Yn4VWVAoUtm_label)",
-									"textColor": "if($(in_-Yn4VWVAoUtm_disabled), #9aa0b8, #ffffff)"
+									"text": "$(in_ExQZq1BXE61I_label)",
+									"textColor": "if($(in_ExQZq1BXE61I_disabled), #9aa0b8, #ffffff)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "YM9MbowOYxxS",
+								"id": "gv2UWR66YyKm",
 								"name": "face",
 								"type": "vector",
 								"visible": true,
@@ -98,7 +102,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "_ei-kZVWMQd3",
+												"id": "sez2xxrnYL6R",
 												"type": "symbol",
 												"transform": [
 													1,
@@ -109,7 +113,7 @@
 													0
 												],
 												"opacity": 1,
-												"symbolId": "lY8WiWujlROn",
+												"symbolId": "b5X3ibI8LFtc",
 												"firstFrame": 0,
 												"loop": "loop"
 											}
@@ -120,14 +124,14 @@
 									"kind": "symbol"
 								},
 								"binds": {
-									"tint": "if($(in_-Yn4VWVAoUtm_disabled), #4a4f66, if($(in_-Yn4VWVAoUtm_focus), #4f6fd0, #34467f))",
-									"scaleX": "smooth(if($(in_-Yn4VWVAoUtm_down), 0.95, 1), 0.05)",
-									"scaleY": "smooth(if($(in_-Yn4VWVAoUtm_down), 0.9, 1), 0.05)"
+									"tint": "if($(in_ExQZq1BXE61I_disabled), #4a4f66, if($(in_ExQZq1BXE61I_focus), #4f6fd0, #34467f))",
+									"scaleX": "smooth(if($(in_ExQZq1BXE61I_down), 0.95, 1), 0.05)",
+									"scaleY": "smooth(if($(in_ExQZq1BXE61I_down), 0.9, 1), 0.05)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "Jk5EDkSf98qQ",
+								"id": "dKOxk2uZoa6j",
 								"name": "ring",
 								"type": "vector",
 								"visible": true,
@@ -142,7 +146,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "MoyZUOOSsEMl",
+												"id": "Y2JxqEWVob6N",
 												"type": "symbol",
 												"transform": [
 													1,
@@ -153,7 +157,7 @@
 													0
 												],
 												"opacity": 1,
-												"symbolId": "IrRGmD1o1QgW",
+												"symbolId": "XN-Xeo3Gkwai",
 												"firstFrame": 0,
 												"loop": "loop"
 											}
@@ -164,12 +168,12 @@
 									"kind": "symbol"
 								},
 								"binds": {
-									"alpha": "smooth(if($(in_-Yn4VWVAoUtm_focus), 1, 0), 0.08)"
+									"alpha": "smooth(if($(in_ExQZq1BXE61I_focus), 1, 0), 0.08)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "CKdRpT_latGS",
+								"id": "HGm-cPj2xUwI",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -193,28 +197,28 @@
 			],
 			"values": [
 				{
-					"id": "in_-Yn4VWVAoUtm_focus",
+					"id": "in_ExQZq1BXE61I_focus",
 					"name": "focus",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_-Yn4VWVAoUtm_down",
+					"id": "in_ExQZq1BXE61I_down",
 					"name": "down",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_-Yn4VWVAoUtm_disabled",
+					"id": "in_ExQZq1BXE61I_disabled",
 					"name": "disabled",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_-Yn4VWVAoUtm_label",
+					"id": "in_ExQZq1BXE61I_label",
 					"name": "label",
 					"kind": "input",
 					"type": "text",
@@ -228,18 +232,18 @@
 				}
 			}
 		},
-		"T30k0tZ6P8We": {
-			"id": "T30k0tZ6P8We",
+		"EqnijE9EK6OL": {
+			"id": "EqnijE9EK6OL",
 			"name": "Hold Button",
 			"scenes": [
 				{
-					"id": "GPEJeIkliEzM",
+					"id": "OYIEx1x-F8QH",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "ZC6aPO-CH_Lk",
+								"id": "p3TQwrDvMMSk",
 								"name": "label",
 								"type": "vector",
 								"visible": true,
@@ -254,7 +258,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "XnapkhKfMTxu",
+												"id": "rB3nXdkCAcyY",
 												"type": "text",
 												"transform": [
 													1,
@@ -293,12 +297,12 @@
 									"kind": "text"
 								},
 								"binds": {
-									"text": "$(in_T30k0tZ6P8We_label)"
+									"text": "$(in_EqnijE9EK6OL_label)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "wbCGG3rPgs8B",
+								"id": "7WDgOXelYdnA",
 								"name": "bar",
 								"type": "vector",
 								"visible": true,
@@ -313,7 +317,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "6UtTme6ang5x",
+												"id": "4E48QTa3YkOm",
 												"type": "symbol",
 												"transform": [
 													1,
@@ -324,7 +328,7 @@
 													20
 												],
 												"opacity": 1,
-												"symbolId": "5hEVMa98sAyM",
+												"symbolId": "9AbeqKaGWj2T",
 												"firstFrame": 0,
 												"loop": "loop"
 											}
@@ -340,7 +344,7 @@
 							},
 							{
 								"kind": "layer",
-								"id": "BmnB5tP_SISl",
+								"id": "mjL-9iH3aaVL",
 								"name": "face",
 								"type": "vector",
 								"visible": true,
@@ -355,7 +359,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "FOlfOqCn1Bsl",
+												"id": "s74pPIu5duXu",
 												"type": "symbol",
 												"transform": [
 													1,
@@ -366,7 +370,7 @@
 													0
 												],
 												"opacity": 1,
-												"symbolId": "lY8WiWujlROn",
+												"symbolId": "b5X3ibI8LFtc",
 												"firstFrame": 0,
 												"loop": "loop"
 											}
@@ -377,12 +381,12 @@
 									"kind": "symbol"
 								},
 								"binds": {
-									"tint": "if($(in_T30k0tZ6P8We_disabled), #4a4f66, if($(in_T30k0tZ6P8We_focus), #4f6fd0, #34467f))"
+									"tint": "if($(in_EqnijE9EK6OL_disabled), #4a4f66, if($(in_EqnijE9EK6OL_focus), #4f6fd0, #34467f))"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "n49UGSPxbWhT",
+								"id": "2kMv_i4WfXze",
 								"name": "ring",
 								"type": "vector",
 								"visible": true,
@@ -397,7 +401,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "O51aRSdRIOtr",
+												"id": "Bi21j0ihwayW",
 												"type": "symbol",
 												"transform": [
 													1,
@@ -408,7 +412,7 @@
 													0
 												],
 												"opacity": 1,
-												"symbolId": "IrRGmD1o1QgW",
+												"symbolId": "XN-Xeo3Gkwai",
 												"firstFrame": 0,
 												"loop": "loop"
 											}
@@ -419,12 +423,12 @@
 									"kind": "symbol"
 								},
 								"binds": {
-									"alpha": "smooth(if($(in_T30k0tZ6P8We_focus), 1, 0), 0.08)"
+									"alpha": "smooth(if($(in_EqnijE9EK6OL_focus), 1, 0), 0.08)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "QkrWwkJMT2uA",
+								"id": "YV66PBXCDj2u",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -448,35 +452,35 @@
 			],
 			"values": [
 				{
-					"id": "in_T30k0tZ6P8We_focus",
+					"id": "in_EqnijE9EK6OL_focus",
 					"name": "focus",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_T30k0tZ6P8We_down",
+					"id": "in_EqnijE9EK6OL_down",
 					"name": "down",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_T30k0tZ6P8We_disabled",
+					"id": "in_EqnijE9EK6OL_disabled",
 					"name": "disabled",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_T30k0tZ6P8We_progress",
+					"id": "in_EqnijE9EK6OL_progress",
 					"name": "progress_",
 					"kind": "input",
 					"type": "number",
 					"default": 0
 				},
 				{
-					"id": "in_T30k0tZ6P8We_label",
+					"id": "in_EqnijE9EK6OL_label",
 					"name": "label",
 					"kind": "input",
 					"type": "text",
@@ -490,18 +494,18 @@
 				}
 			}
 		},
-		"Q25OfxIA8gIQ": {
-			"id": "Q25OfxIA8gIQ",
+		"v6Znt6RdOseQ": {
+			"id": "v6Znt6RdOseQ",
 			"name": "Toggle",
 			"scenes": [
 				{
-					"id": "44f5L1KV5i8t",
+					"id": "-dDz3zWqMYjO",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "OOQ_08YSwXlY",
+								"id": "GGKaAAYJSDl9",
 								"name": "label",
 								"type": "vector",
 								"visible": true,
@@ -516,7 +520,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "Sm4c8Z26dUEt",
+												"id": "Yd35Qg8mmJOK",
 												"type": "text",
 												"transform": [
 													1,
@@ -555,13 +559,13 @@
 									"kind": "text"
 								},
 								"binds": {
-									"text": "$(in_Q25OfxIA8gIQ_label)",
-									"textColor": "if($(in_Q25OfxIA8gIQ_disabled), #9aa0b8, #ffffff)"
+									"text": "$(in_v6Znt6RdOseQ_label)",
+									"textColor": "if($(in_v6Znt6RdOseQ_disabled), #9aa0b8, #ffffff)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "GpPcwMP1Keqq",
+								"id": "a2ZFGpOUdCGD",
 								"name": "tick",
 								"type": "vector",
 								"visible": true,
@@ -576,7 +580,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "Pd0CuFhr72LI",
+												"id": "hObyhxc1gCy8",
 												"type": "symbol",
 												"transform": [
 													1,
@@ -587,7 +591,7 @@
 													0
 												],
 												"opacity": 1,
-												"symbolId": "Em_aBKvAR89l",
+												"symbolId": "tSSif2NqjOYS",
 												"firstFrame": 0,
 												"loop": "loop"
 											}
@@ -598,14 +602,14 @@
 									"kind": "symbol"
 								},
 								"binds": {
-									"alpha": "smooth(if($(in_Q25OfxIA8gIQ_on), 1, 0), 0.08)",
-									"scaleX": "smooth(if($(in_Q25OfxIA8gIQ_on), 1, 0.3), 0.1)",
-									"scaleY": "smooth(if($(in_Q25OfxIA8gIQ_on), 1, 0.3), 0.1)"
+									"alpha": "smooth(if($(in_v6Znt6RdOseQ_on), 1, 0), 0.08)",
+									"scaleX": "smooth(if($(in_v6Znt6RdOseQ_on), 1, 0.3), 0.1)",
+									"scaleY": "smooth(if($(in_v6Znt6RdOseQ_on), 1, 0.3), 0.1)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "iftFxey7QkN-",
+								"id": "r4vr2eSEHUvL",
 								"name": "box",
 								"type": "vector",
 								"visible": true,
@@ -620,7 +624,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "eZmhzIQQ-avn",
+												"id": "_zZS2nFXD3Pk",
 												"type": "symbol",
 												"transform": [
 													1,
@@ -631,7 +635,7 @@
 													0
 												],
 												"opacity": 1,
-												"symbolId": "JVP2kInDq2mi",
+												"symbolId": "37ihGSFGFtU_",
 												"firstFrame": 0,
 												"loop": "loop"
 											}
@@ -642,14 +646,14 @@
 									"kind": "symbol"
 								},
 								"binds": {
-									"tint": "if($(in_Q25OfxIA8gIQ_disabled), #4a4f66, #141a30)",
-									"scaleX": "smooth(if($(in_Q25OfxIA8gIQ_down), 0.88, 1), 0.05)",
-									"scaleY": "smooth(if($(in_Q25OfxIA8gIQ_down), 0.88, 1), 0.05)"
+									"tint": "if($(in_v6Znt6RdOseQ_disabled), #4a4f66, #141a30)",
+									"scaleX": "smooth(if($(in_v6Znt6RdOseQ_down), 0.88, 1), 0.05)",
+									"scaleY": "smooth(if($(in_v6Znt6RdOseQ_down), 0.88, 1), 0.05)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "P2j-3kU1Eono",
+								"id": "3BRx3Cs-QJJ3",
 								"name": "ring",
 								"type": "vector",
 								"visible": true,
@@ -664,7 +668,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "AFxMIigUtq_f",
+												"id": "-6fFKG7YoK8D",
 												"type": "symbol",
 												"transform": [
 													1,
@@ -675,7 +679,7 @@
 													0
 												],
 												"opacity": 1,
-												"symbolId": "X-GWBXGSmLbA",
+												"symbolId": "-PxUZ4lLksP6",
 												"firstFrame": 0,
 												"loop": "loop"
 											}
@@ -686,12 +690,12 @@
 									"kind": "symbol"
 								},
 								"binds": {
-									"alpha": "smooth(if($(in_Q25OfxIA8gIQ_focus), 1, 0), 0.08)"
+									"alpha": "smooth(if($(in_v6Znt6RdOseQ_focus), 1, 0), 0.08)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "1liRM4riBxyv",
+								"id": "YIWxXv6evRk5",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -715,35 +719,35 @@
 			],
 			"values": [
 				{
-					"id": "in_Q25OfxIA8gIQ_focus",
+					"id": "in_v6Znt6RdOseQ_focus",
 					"name": "focus",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_Q25OfxIA8gIQ_down",
+					"id": "in_v6Znt6RdOseQ_down",
 					"name": "down",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_Q25OfxIA8gIQ_disabled",
+					"id": "in_v6Znt6RdOseQ_disabled",
 					"name": "disabled",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_Q25OfxIA8gIQ_on",
+					"id": "in_v6Znt6RdOseQ_on",
 					"name": "on",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_Q25OfxIA8gIQ_label",
+					"id": "in_v6Znt6RdOseQ_label",
 					"name": "label",
 					"kind": "input",
 					"type": "text",
@@ -757,18 +761,18 @@
 				}
 			}
 		},
-		"QqRiyChl9-uF": {
-			"id": "QqRiyChl9-uF",
+		"JTu888_ooMmo": {
+			"id": "JTu888_ooMmo",
 			"name": "Tab",
 			"scenes": [
 				{
-					"id": "vcZE1bQyQRBe",
+					"id": "0CO04Dp1Lkg_",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "4DfMqx8FHSEd",
+								"id": "1Le8aZ3Ne2Hp",
 								"name": "label",
 								"type": "vector",
 								"visible": true,
@@ -783,7 +787,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "veSkZ3O62yTf",
+												"id": "tqFwi52XdX-N",
 												"type": "text",
 												"transform": [
 													1,
@@ -822,13 +826,13 @@
 									"kind": "text"
 								},
 								"binds": {
-									"text": "$(in_QqRiyChl9-uF_label)",
-									"textColor": "if($(in_QqRiyChl9-uF_on), #ffffff, #9aa0b8)"
+									"text": "$(in_JTu888_ooMmo_label)",
+									"textColor": "if($(in_JTu888_ooMmo_on), #ffffff, #9aa0b8)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "aLS7Hpm3mnZj",
+								"id": "bLYKqJxIvaED",
 								"name": "face",
 								"type": "vector",
 								"visible": true,
@@ -843,7 +847,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "5j0FXhLkmucg",
+												"id": "rwBH-ElgHtgB",
 												"type": "symbol",
 												"transform": [
 													1,
@@ -854,7 +858,7 @@
 													0
 												],
 												"opacity": 1,
-												"symbolId": "dre7_6oZwhxs",
+												"symbolId": "pU6r7J8v6UP0",
 												"firstFrame": 0,
 												"loop": "loop"
 											}
@@ -865,12 +869,12 @@
 									"kind": "symbol"
 								},
 								"binds": {
-									"tint": "if($(in_QqRiyChl9-uF_on), #4f6fd0, #141a30)"
+									"tint": "if($(in_JTu888_ooMmo_on), #4f6fd0, #141a30)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "bbU6sRUChyRx",
+								"id": "5fVrHKzBYNdY",
 								"name": "ring",
 								"type": "vector",
 								"visible": true,
@@ -885,7 +889,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "jzUSfNoaA5Bc",
+												"id": "y1s8wz7JCdGO",
 												"type": "symbol",
 												"transform": [
 													1,
@@ -896,7 +900,7 @@
 													0
 												],
 												"opacity": 1,
-												"symbolId": "IeFuZx8YOSTw",
+												"symbolId": "o1podgZML-PO",
 												"firstFrame": 0,
 												"loop": "loop"
 											}
@@ -907,12 +911,12 @@
 									"kind": "symbol"
 								},
 								"binds": {
-									"alpha": "smooth(if($(in_QqRiyChl9-uF_focus), 1, 0), 0.08)"
+									"alpha": "smooth(if($(in_JTu888_ooMmo_focus), 1, 0), 0.08)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "_TjslIgyO3kV",
+								"id": "Jhd86a-Ox5KN",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -936,35 +940,35 @@
 			],
 			"values": [
 				{
-					"id": "in_QqRiyChl9-uF_focus",
+					"id": "in_JTu888_ooMmo_focus",
 					"name": "focus",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_QqRiyChl9-uF_down",
+					"id": "in_JTu888_ooMmo_down",
 					"name": "down",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_QqRiyChl9-uF_disabled",
+					"id": "in_JTu888_ooMmo_disabled",
 					"name": "disabled",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_QqRiyChl9-uF_on",
+					"id": "in_JTu888_ooMmo_on",
 					"name": "on",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_QqRiyChl9-uF_label",
+					"id": "in_JTu888_ooMmo_label",
 					"name": "label",
 					"kind": "input",
 					"type": "text",
@@ -978,18 +982,18 @@
 				}
 			}
 		},
-		"vU2vbWb1srgT": {
-			"id": "vU2vbWb1srgT",
+		"UuTb6cnGRbit": {
+			"id": "UuTb6cnGRbit",
 			"name": "Slider",
 			"scenes": [
 				{
-					"id": "oz7IaJPOtE1X",
+					"id": "06YkmW3O_9gZ",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "OCK1sCsQV8l-",
+								"id": "ytJUcJXGrMur",
 								"name": "number",
 								"type": "vector",
 								"visible": true,
@@ -1004,7 +1008,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "lqJlAweQzD1F",
+												"id": "g7_-ibdFMNYo",
 												"type": "text",
 												"transform": [
 													1,
@@ -1043,12 +1047,12 @@
 									"kind": "text"
 								},
 								"binds": {
-									"text": "text($(in_vU2vbWb1srgT_current), 1)"
+									"text": "text($(in_UuTb6cnGRbit_current), 1)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "LGCWWFdNzFwR",
+								"id": "KQgAbfP1NX1f",
 								"name": "label",
 								"type": "vector",
 								"visible": true,
@@ -1063,7 +1067,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "lAz4kAz3nWMH",
+												"id": "W2aAfYUNKvs3",
 												"type": "text",
 												"transform": [
 													1,
@@ -1102,12 +1106,12 @@
 									"kind": "text"
 								},
 								"binds": {
-									"text": "$(in_vU2vbWb1srgT_label)"
+									"text": "$(in_UuTb6cnGRbit_label)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "iVp9zgMIzhOJ",
+								"id": "GcDXdF-86uP_",
 								"name": "knob",
 								"type": "vector",
 								"visible": true,
@@ -1122,7 +1126,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "zSE_bQaxd-CI",
+												"id": "tdjvX81Ojjlt",
 												"type": "symbol",
 												"transform": [
 													1,
@@ -1133,7 +1137,7 @@
 													0
 												],
 												"opacity": 1,
-												"symbolId": "fBCSGoT98MW3",
+												"symbolId": "W7cTeqOCfomr",
 												"firstFrame": 0,
 												"loop": "loop"
 											}
@@ -1144,13 +1148,13 @@
 									"kind": "symbol"
 								},
 								"binds": {
-									"x": "smooth($(in_vU2vbWb1srgT_ratio), 0.05) * 200",
-									"tint": "if($(in_vU2vbWb1srgT_disabled), #4a4f66, #ffffff)"
+									"x": "smooth($(in_UuTb6cnGRbit_ratio), 0.05) * 200",
+									"tint": "if($(in_UuTb6cnGRbit_disabled), #4a4f66, #ffffff)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "ABGqaqG7swyd",
+								"id": "HYR9nLoglReC",
 								"name": "ring",
 								"type": "vector",
 								"visible": true,
@@ -1165,7 +1169,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "Y_Y0Mmbbi54e",
+												"id": "CxVCUiwl0qUu",
 												"type": "symbol",
 												"transform": [
 													1,
@@ -1176,7 +1180,7 @@
 													0
 												],
 												"opacity": 1,
-												"symbolId": "NgigMG1QPVyp",
+												"symbolId": "f1fXkTtP3nEi",
 												"firstFrame": 0,
 												"loop": "loop"
 											}
@@ -1187,13 +1191,13 @@
 									"kind": "symbol"
 								},
 								"binds": {
-									"x": "smooth($(in_vU2vbWb1srgT_ratio), 0.05) * 200",
-									"alpha": "smooth(if($(in_vU2vbWb1srgT_focus), 1, 0), 0.08)"
+									"x": "smooth($(in_UuTb6cnGRbit_ratio), 0.05) * 200",
+									"alpha": "smooth(if($(in_UuTb6cnGRbit_focus), 1, 0), 0.08)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "oIYf80IDAqgR",
+								"id": "rS--HoDnyhrv",
 								"name": "fill",
 								"type": "vector",
 								"visible": true,
@@ -1208,7 +1212,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "F2fd7dO3HGYY",
+												"id": "Gr3v97zjGgR_",
 												"type": "symbol",
 												"transform": [
 													1,
@@ -1219,7 +1223,7 @@
 													0
 												],
 												"opacity": 1,
-												"symbolId": "EU2VSKaR6vie",
+												"symbolId": "nWfCP3-mFUIE",
 												"firstFrame": 0,
 												"loop": "loop"
 											}
@@ -1230,12 +1234,12 @@
 									"kind": "symbol"
 								},
 								"binds": {
-									"scaleX": "smooth($(in_vU2vbWb1srgT_ratio), 0.05)"
+									"scaleX": "smooth($(in_UuTb6cnGRbit_ratio), 0.05)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "M0YGwlMiCfgc",
+								"id": "wHGCkquPcZ3k",
 								"name": "track",
 								"type": "vector",
 								"visible": true,
@@ -1250,7 +1254,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "b6rEYMVbvond",
+												"id": "UUuvVbE-WbdO",
 												"type": "symbol",
 												"transform": [
 													1,
@@ -1261,7 +1265,7 @@
 													0
 												],
 												"opacity": 1,
-												"symbolId": "h8OdN1jJt4e6",
+												"symbolId": "Hc9U26qFbHNn",
 												"firstFrame": 0,
 												"loop": "loop"
 											}
@@ -1277,7 +1281,7 @@
 							},
 							{
 								"kind": "layer",
-								"id": "IkOehhx1zX22",
+								"id": "8-FRCPj3cexH",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -1301,42 +1305,42 @@
 			],
 			"values": [
 				{
-					"id": "in_vU2vbWb1srgT_focus",
+					"id": "in_UuTb6cnGRbit_focus",
 					"name": "focus",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_vU2vbWb1srgT_down",
+					"id": "in_UuTb6cnGRbit_down",
 					"name": "down",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_vU2vbWb1srgT_disabled",
+					"id": "in_UuTb6cnGRbit_disabled",
 					"name": "disabled",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_vU2vbWb1srgT_ratio",
+					"id": "in_UuTb6cnGRbit_ratio",
 					"name": "ratio",
 					"kind": "input",
 					"type": "number",
 					"default": 0
 				},
 				{
-					"id": "in_vU2vbWb1srgT_current",
+					"id": "in_UuTb6cnGRbit_current",
 					"name": "current",
 					"kind": "input",
 					"type": "number",
 					"default": 0
 				},
 				{
-					"id": "in_vU2vbWb1srgT_label",
+					"id": "in_UuTb6cnGRbit_label",
 					"name": "label",
 					"kind": "input",
 					"type": "text",
@@ -1350,18 +1354,18 @@
 				}
 			}
 		},
-		"5ZG2r6c_NKqi": {
-			"id": "5ZG2r6c_NKqi",
+		"Ov56AZkmgIqn": {
+			"id": "Ov56AZkmgIqn",
 			"name": "Selector",
 			"scenes": [
 				{
-					"id": "7JXYzMWWNFxv",
+					"id": "YnGx-fG5827T",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "9LPRZjxWr8fZ",
+								"id": "vtq8HePFMPSo",
 								"name": "label",
 								"type": "vector",
 								"visible": true,
@@ -1376,7 +1380,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "t8QgIZ4KTHSU",
+												"id": "LVAqqZwFDQ3A",
 												"type": "text",
 												"transform": [
 													1,
@@ -1415,12 +1419,12 @@
 									"kind": "text"
 								},
 								"binds": {
-									"text": "$(in_5ZG2r6c_NKqi_label)"
+									"text": "$(in_Ov56AZkmgIqn_label)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "Nx_tPkpAPUOC",
+								"id": "E9NBqaqJ3nlV",
 								"name": "value",
 								"type": "vector",
 								"visible": true,
@@ -1435,7 +1439,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "sghCfdORWiHZ",
+												"id": "hjvyHf9_TH8R",
 												"type": "text",
 												"transform": [
 													1,
@@ -1474,12 +1478,12 @@
 									"kind": "text"
 								},
 								"binds": {
-									"text": "$(in_5ZG2r6c_NKqi_current)"
+									"text": "$(in_Ov56AZkmgIqn_current)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "EXDWvQkRQADK",
+								"id": "8uXArxRthJIt",
 								"name": "right",
 								"type": "vector",
 								"visible": true,
@@ -1494,7 +1498,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "VSF08DsmwiEd",
+												"id": "cpvioqOj71Dc",
 												"type": "symbol",
 												"transform": [
 													-1,
@@ -1505,7 +1509,7 @@
 													0
 												],
 												"opacity": 1,
-												"symbolId": "AZV79W6KARbP",
+												"symbolId": "Svnk5C8xXq7y",
 												"firstFrame": 0,
 												"loop": "loop"
 											}
@@ -1516,12 +1520,12 @@
 									"kind": "symbol"
 								},
 								"binds": {
-									"alpha": "if($(in_5ZG2r6c_NKqi_focus), 1, 0.35)"
+									"alpha": "if($(in_Ov56AZkmgIqn_focus), 1, 0.35)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "cVQLd9Y9w3vI",
+								"id": "Db0uTx2RrYvt",
 								"name": "left",
 								"type": "vector",
 								"visible": true,
@@ -1536,7 +1540,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "xcVGqSkUcem0",
+												"id": "vefVHdwRNkmB",
 												"type": "symbol",
 												"transform": [
 													1,
@@ -1547,7 +1551,7 @@
 													0
 												],
 												"opacity": 1,
-												"symbolId": "AZV79W6KARbP",
+												"symbolId": "Svnk5C8xXq7y",
 												"firstFrame": 0,
 												"loop": "loop"
 											}
@@ -1558,12 +1562,12 @@
 									"kind": "symbol"
 								},
 								"binds": {
-									"alpha": "if($(in_5ZG2r6c_NKqi_focus), 1, 0.35)"
+									"alpha": "if($(in_Ov56AZkmgIqn_focus), 1, 0.35)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "zZUMdhQhs8dv",
+								"id": "JYkOHbA8k8-s",
 								"name": "face",
 								"type": "vector",
 								"visible": true,
@@ -1578,7 +1582,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "vVIGjsjc7R8Z",
+												"id": "YGcrV9Bg4E3Q",
 												"type": "symbol",
 												"transform": [
 													1,
@@ -1589,7 +1593,7 @@
 													0
 												],
 												"opacity": 1,
-												"symbolId": "HKn9q4VQukfn",
+												"symbolId": "Cn62lNN9tiZW",
 												"firstFrame": 0,
 												"loop": "loop"
 											}
@@ -1600,12 +1604,12 @@
 									"kind": "symbol"
 								},
 								"binds": {
-									"tint": "if($(in_5ZG2r6c_NKqi_disabled), #4a4f66, #141a30)"
+									"tint": "if($(in_Ov56AZkmgIqn_disabled), #4a4f66, #141a30)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "QLeyoSHKNr40",
+								"id": "KvdhddOpvmtP",
 								"name": "ring",
 								"type": "vector",
 								"visible": true,
@@ -1620,7 +1624,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "2ICWcU20fdhs",
+												"id": "YUkdHtxTLANu",
 												"type": "symbol",
 												"transform": [
 													1,
@@ -1631,7 +1635,7 @@
 													0
 												],
 												"opacity": 1,
-												"symbolId": "N5tk87QSpAXe",
+												"symbolId": "NQYEo8D8ZSxG",
 												"firstFrame": 0,
 												"loop": "loop"
 											}
@@ -1642,12 +1646,12 @@
 									"kind": "symbol"
 								},
 								"binds": {
-									"alpha": "smooth(if($(in_5ZG2r6c_NKqi_focus), 1, 0), 0.08)"
+									"alpha": "smooth(if($(in_Ov56AZkmgIqn_focus), 1, 0), 0.08)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "-hj6wOrTX8xz",
+								"id": "vEYKjS8LZH55",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -1671,35 +1675,35 @@
 			],
 			"values": [
 				{
-					"id": "in_5ZG2r6c_NKqi_focus",
+					"id": "in_Ov56AZkmgIqn_focus",
 					"name": "focus",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_5ZG2r6c_NKqi_down",
+					"id": "in_Ov56AZkmgIqn_down",
 					"name": "down",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_5ZG2r6c_NKqi_disabled",
+					"id": "in_Ov56AZkmgIqn_disabled",
 					"name": "disabled",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_5ZG2r6c_NKqi_current",
+					"id": "in_Ov56AZkmgIqn_current",
 					"name": "current",
 					"kind": "input",
 					"type": "text",
 					"default": "Option"
 				},
 				{
-					"id": "in_5ZG2r6c_NKqi_label",
+					"id": "in_Ov56AZkmgIqn_label",
 					"name": "label",
 					"kind": "input",
 					"type": "text",
@@ -1713,18 +1717,57 @@
 				}
 			}
 		},
-		"vPDg_eUIzrXD": {
-			"id": "vPDg_eUIzrXD",
-			"name": "Text Field",
+		"wD2hF-_sf5_R": {
+			"id": "wD2hF-_sf5_R",
+			"name": "Dropdown",
 			"scenes": [
 				{
-					"id": "TUyMNxba4CGv",
+					"id": "PTpb9fhY_h_c",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "bbbx_NFXFDX2",
+								"id": "jzSkroMG9W64",
+								"name": "option",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": [
+											{
+												"id": "XwB64fIvBAbv",
+												"type": "symbol",
+												"transform": [
+													1,
+													0,
+													0,
+													1,
+													0,
+													44
+												],
+												"opacity": 1,
+												"symbolId": "h5mG7H-8wHzU",
+												"firstFrame": 0,
+												"loop": "loop"
+											}
+										]
+									}
+								],
+								"object": {
+									"kind": "symbol"
+								}
+							},
+							{
+								"kind": "layer",
+								"id": "rI0VuUyFdUD2",
 								"name": "label",
 								"type": "vector",
 								"visible": true,
@@ -1739,7 +1782,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "APWFRVQ1NC6a",
+												"id": "fs8jLB_1hpnT",
 												"type": "text",
 												"transform": [
 													1,
@@ -1778,13 +1821,13 @@
 									"kind": "text"
 								},
 								"binds": {
-									"text": "$(in_vPDg_eUIzrXD_label)"
+									"text": "$(in_wD2hF-_sf5_R_label)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "YWV86vxK_hDm",
-								"name": "field",
+								"id": "GnaK09Q8q0KY",
+								"name": "current",
 								"type": "vector",
 								"visible": true,
 								"locked": false,
@@ -1798,18 +1841,77 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "vRoxVG7GfL63",
+												"id": "dPSqIBzFYtQJ",
+												"type": "text",
+												"transform": [
+													1,
+													0,
+													0,
+													1,
+													-96,
+													-12
+												],
+												"opacity": 1,
+												"content": "Option",
+												"box": {
+													"w": 170,
+													"h": 23
+												},
+												"font": {
+													"family": "sans-serif",
+													"size": 18,
+													"color": "ffffffff",
+													"bold": true,
+													"italic": false,
+													"align": "left"
+												},
+												"writingMode": "horizontal",
+												"verticalAlign": "top",
+												"letterSpacing": 0,
+												"lineHeight": 1.25,
+												"multiline": true,
+												"wordWrap": true,
+												"overflow": "visible"
+											}
+										]
+									}
+								],
+								"object": {
+									"kind": "text"
+								},
+								"binds": {
+									"text": "$(in_wD2hF-_sf5_R_current)"
+								}
+							},
+							{
+								"kind": "layer",
+								"id": "xnILrvsdawmd",
+								"name": "arrow",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": [
+											{
+												"id": "bEJ6bVMv4_2E",
 												"type": "symbol",
 												"transform": [
 													1,
 													0,
 													0,
 													1,
-													0,
+													92,
 													0
 												],
 												"opacity": 1,
-												"symbolId": "GR3SrzyWwvTa",
+												"symbolId": "lx15y2mgsKCF",
 												"firstFrame": 0,
 												"loop": "loop"
 											}
@@ -1820,12 +1922,54 @@
 									"kind": "symbol"
 								},
 								"binds": {
-									"tint": "if($(in_vPDg_eUIzrXD_disabled), #4a4f66, if($(in_vPDg_eUIzrXD_editing), #000000, #141a30))"
+									"rotation": "smooth(if($(in_wD2hF-_sf5_R_open), 180, 0), 0.1)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "KEEGAkKM2mzO",
+								"id": "09Nr5hKQ4IeO",
+								"name": "face",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": [
+											{
+												"id": "jqEyk_yINkfk",
+												"type": "symbol",
+												"transform": [
+													1,
+													0,
+													0,
+													1,
+													0,
+													0
+												],
+												"opacity": 1,
+												"symbolId": "Cn62lNN9tiZW",
+												"firstFrame": 0,
+												"loop": "loop"
+											}
+										]
+									}
+								],
+								"object": {
+									"kind": "symbol"
+								},
+								"binds": {
+									"tint": "if($(in_wD2hF-_sf5_R_disabled), #4a4f66, if($(in_wD2hF-_sf5_R_open), #4f6fd0, #141a30))"
+								}
+							},
+							{
+								"kind": "layer",
+								"id": "iKJxi0y9CMhK",
 								"name": "ring",
 								"type": "vector",
 								"visible": true,
@@ -1840,7 +1984,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "CkwneBDGW9KP",
+												"id": "QG3R3Vb65hin",
 												"type": "symbol",
 												"transform": [
 													1,
@@ -1851,7 +1995,7 @@
 													0
 												],
 												"opacity": 1,
-												"symbolId": "N5tk87QSpAXe",
+												"symbolId": "NQYEo8D8ZSxG",
 												"firstFrame": 0,
 												"loop": "loop"
 											}
@@ -1862,12 +2006,12 @@
 									"kind": "symbol"
 								},
 								"binds": {
-									"alpha": "smooth(if($(in_vPDg_eUIzrXD_editing), 1, if($(in_vPDg_eUIzrXD_focus), 0.55, 0)), 0.08)"
+									"alpha": "smooth(if($(in_wD2hF-_sf5_R_focus), 1, 0), 0.08)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "EXS1Aw1ZoE9F",
+								"id": "27_d-whbNgxX",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -1891,42 +2035,269 @@
 			],
 			"values": [
 				{
-					"id": "in_vPDg_eUIzrXD_focus",
+					"id": "in_wD2hF-_sf5_R_focus",
 					"name": "focus",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_vPDg_eUIzrXD_down",
+					"id": "in_wD2hF-_sf5_R_down",
 					"name": "down",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_vPDg_eUIzrXD_disabled",
+					"id": "in_wD2hF-_sf5_R_disabled",
 					"name": "disabled",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_vPDg_eUIzrXD_editing",
+					"id": "in_wD2hF-_sf5_R_open",
+					"name": "open",
+					"kind": "input",
+					"type": "switch",
+					"default": false
+				},
+				{
+					"id": "in_wD2hF-_sf5_R_current",
+					"name": "current",
+					"kind": "input",
+					"type": "text",
+					"default": "Option"
+				},
+				{
+					"id": "in_wD2hF-_sf5_R_label",
+					"name": "label",
+					"kind": "input",
+					"type": "text",
+					"default": "Label"
+				}
+			],
+			"folder": "ui",
+			"plugins": {
+				"ui": {
+					"role": "dropdown"
+				}
+			}
+		},
+		"vl1clHLdVNCN": {
+			"id": "vl1clHLdVNCN",
+			"name": "Text Field",
+			"scenes": [
+				{
+					"id": "S_W-MLcQXDJP",
+					"name": "Scene 1",
+					"timeline": {
+						"rows": [
+							{
+								"kind": "layer",
+								"id": "vnRjsTYCSR5i",
+								"name": "label",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": [
+											{
+												"id": "fmM2Mg19XNhn",
+												"type": "text",
+												"transform": [
+													1,
+													0,
+													0,
+													1,
+													-110,
+													-48
+												],
+												"opacity": 1,
+												"content": "Label",
+												"box": {
+													"w": 220,
+													"h": 20
+												},
+												"font": {
+													"family": "sans-serif",
+													"size": 16,
+													"color": "ffffffff",
+													"bold": true,
+													"italic": false,
+													"align": "left"
+												},
+												"writingMode": "horizontal",
+												"verticalAlign": "top",
+												"letterSpacing": 0,
+												"lineHeight": 1.25,
+												"multiline": true,
+												"wordWrap": true,
+												"overflow": "visible"
+											}
+										]
+									}
+								],
+								"object": {
+									"kind": "text"
+								},
+								"binds": {
+									"text": "$(in_vl1clHLdVNCN_label)"
+								}
+							},
+							{
+								"kind": "layer",
+								"id": "4gaLeUIa9vAQ",
+								"name": "field",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": [
+											{
+												"id": "gBArfJ4fqLGe",
+												"type": "symbol",
+												"transform": [
+													1,
+													0,
+													0,
+													1,
+													0,
+													0
+												],
+												"opacity": 1,
+												"symbolId": "ET0HJyBR5wRo",
+												"firstFrame": 0,
+												"loop": "loop"
+											}
+										]
+									}
+								],
+								"object": {
+									"kind": "symbol"
+								},
+								"binds": {
+									"tint": "if($(in_vl1clHLdVNCN_disabled), #4a4f66, if($(in_vl1clHLdVNCN_editing), #000000, #141a30))"
+								}
+							},
+							{
+								"kind": "layer",
+								"id": "lj5iGudEep1H",
+								"name": "ring",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": [
+											{
+												"id": "ZK8QD5m3Av4j",
+												"type": "symbol",
+												"transform": [
+													1,
+													0,
+													0,
+													1,
+													0,
+													0
+												],
+												"opacity": 1,
+												"symbolId": "NQYEo8D8ZSxG",
+												"firstFrame": 0,
+												"loop": "loop"
+											}
+										]
+									}
+								],
+								"object": {
+									"kind": "symbol"
+								},
+								"binds": {
+									"alpha": "smooth(if($(in_vl1clHLdVNCN_editing), 1, if($(in_vl1clHLdVNCN_focus), 0.55, 0)), 0.08)"
+								}
+							},
+							{
+								"kind": "layer",
+								"id": "cySZX4JhLh-I",
+								"name": "Layer 1",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": []
+									}
+								]
+							}
+						],
+						"length": 1
+					}
+				}
+			],
+			"values": [
+				{
+					"id": "in_vl1clHLdVNCN_focus",
+					"name": "focus",
+					"kind": "input",
+					"type": "switch",
+					"default": false
+				},
+				{
+					"id": "in_vl1clHLdVNCN_down",
+					"name": "down",
+					"kind": "input",
+					"type": "switch",
+					"default": false
+				},
+				{
+					"id": "in_vl1clHLdVNCN_disabled",
+					"name": "disabled",
+					"kind": "input",
+					"type": "switch",
+					"default": false
+				},
+				{
+					"id": "in_vl1clHLdVNCN_editing",
 					"name": "editing",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_vPDg_eUIzrXD_current",
+					"id": "in_vl1clHLdVNCN_current",
 					"name": "current",
 					"kind": "input",
 					"type": "text",
 					"default": ""
 				},
 				{
-					"id": "in_vPDg_eUIzrXD_label",
+					"id": "in_vl1clHLdVNCN_label",
 					"name": "label",
 					"kind": "input",
 					"type": "text",
@@ -1940,18 +2311,18 @@
 				}
 			}
 		},
-		"qz_VSMmFz3XF": {
-			"id": "qz_VSMmFz3XF",
+		"pKmLvbvCkkxp": {
+			"id": "pKmLvbvCkkxp",
 			"name": "Key Row",
 			"scenes": [
 				{
-					"id": "BXXJiDw9Gqol",
+					"id": "ltHkzYaOESfG",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "1a5qsRW5_eK4",
+								"id": "yd3A78RvuxN8",
 								"name": "value",
 								"type": "vector",
 								"visible": true,
@@ -1966,7 +2337,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "nkySk0H1W68w",
+												"id": "R_NmucI-Jya1",
 												"type": "text",
 												"transform": [
 													1,
@@ -2005,12 +2376,12 @@
 									"kind": "text"
 								},
 								"binds": {
-									"text": "if($(in_qz_VSMmFz3XF_listening), \"press…\", $(in_qz_VSMmFz3XF_current))"
+									"text": "if($(in_pKmLvbvCkkxp_listening), \"press…\", $(in_pKmLvbvCkkxp_current))"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "djmQFmIX4nT2",
+								"id": "FgccOSGW0Fl9",
 								"name": "label",
 								"type": "vector",
 								"visible": true,
@@ -2025,7 +2396,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "6N0EaizpoVOn",
+												"id": "sFWvzZU_v_8u",
 												"type": "text",
 												"transform": [
 													1,
@@ -2064,12 +2435,12 @@
 									"kind": "text"
 								},
 								"binds": {
-									"text": "$(in_qz_VSMmFz3XF_label)"
+									"text": "$(in_pKmLvbvCkkxp_label)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "YtY0mvHV0zUV",
+								"id": "u42Gh4wVxP3k",
 								"name": "face",
 								"type": "vector",
 								"visible": true,
@@ -2084,7 +2455,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "lUIpBJpHduk_",
+												"id": "tSTB6dvKUSBg",
 												"type": "symbol",
 												"transform": [
 													1,
@@ -2095,7 +2466,7 @@
 													0
 												],
 												"opacity": 1,
-												"symbolId": "HKn9q4VQukfn",
+												"symbolId": "Cn62lNN9tiZW",
 												"firstFrame": 0,
 												"loop": "loop"
 											}
@@ -2106,12 +2477,12 @@
 									"kind": "symbol"
 								},
 								"binds": {
-									"tint": "if($(in_qz_VSMmFz3XF_listening), #7a3fc0, if($(in_qz_VSMmFz3XF_focus), #4f6fd0, #34467f))"
+									"tint": "if($(in_pKmLvbvCkkxp_listening), #7a3fc0, if($(in_pKmLvbvCkkxp_focus), #4f6fd0, #34467f))"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "a1J9Tsxd7tEz",
+								"id": "7AyYER44HSTl",
 								"name": "ring",
 								"type": "vector",
 								"visible": true,
@@ -2126,7 +2497,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "G-4ZgxL9nAQ9",
+												"id": "WXAW93KaR2G9",
 												"type": "symbol",
 												"transform": [
 													1,
@@ -2137,7 +2508,7 @@
 													0
 												],
 												"opacity": 1,
-												"symbolId": "N5tk87QSpAXe",
+												"symbolId": "NQYEo8D8ZSxG",
 												"firstFrame": 0,
 												"loop": "loop"
 											}
@@ -2148,12 +2519,12 @@
 									"kind": "symbol"
 								},
 								"binds": {
-									"alpha": "smooth(if($(in_qz_VSMmFz3XF_focus), 1, 0), 0.08)"
+									"alpha": "smooth(if($(in_pKmLvbvCkkxp_focus), 1, 0), 0.08)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "nNI7zkprt7PE",
+								"id": "SNrXJF6xpY63",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -2177,42 +2548,42 @@
 			],
 			"values": [
 				{
-					"id": "in_qz_VSMmFz3XF_focus",
+					"id": "in_pKmLvbvCkkxp_focus",
 					"name": "focus",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_qz_VSMmFz3XF_down",
+					"id": "in_pKmLvbvCkkxp_down",
 					"name": "down",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_qz_VSMmFz3XF_disabled",
+					"id": "in_pKmLvbvCkkxp_disabled",
 					"name": "disabled",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_qz_VSMmFz3XF_listening",
+					"id": "in_pKmLvbvCkkxp_listening",
 					"name": "listening",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_qz_VSMmFz3XF_current",
+					"id": "in_pKmLvbvCkkxp_current",
 					"name": "current",
 					"kind": "input",
 					"type": "text",
 					"default": ""
 				},
 				{
-					"id": "in_qz_VSMmFz3XF_label",
+					"id": "in_pKmLvbvCkkxp_label",
 					"name": "label",
 					"kind": "input",
 					"type": "text",
@@ -2226,18 +2597,18 @@
 				}
 			}
 		},
-		"QfrSg2Z5rulx": {
-			"id": "QfrSg2Z5rulx",
+		"GxWDnX6D7bxk": {
+			"id": "GxWDnX6D7bxk",
 			"name": "HTML View",
 			"scenes": [
 				{
-					"id": "CCGayOWCPVQQ",
+					"id": "sqwuAy6Y2ocf",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "6nYysUrwisg4",
+								"id": "2g--R4-aslev",
 								"name": "thumb",
 								"type": "vector",
 								"visible": true,
@@ -2252,7 +2623,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "SoB3PjhhdY46",
+												"id": "FPco1rprrdtg",
 												"type": "symbol",
 												"transform": [
 													1,
@@ -2263,7 +2634,7 @@
 													-110
 												],
 												"opacity": 1,
-												"symbolId": "8zya8fGeIgMu",
+												"symbolId": "TXxoEvasJgYV",
 												"firstFrame": 0,
 												"loop": "loop"
 											}
@@ -2274,13 +2645,13 @@
 									"kind": "symbol"
 								},
 								"binds": {
-									"y": "-110 + smooth($(in_QfrSg2Z5rulx_ratio), 0.05) * 170",
-									"alpha": "if($(in_QfrSg2Z5rulx_scrollable), if($(in_QfrSg2Z5rulx_focus), 1, 0.45), 0)"
+									"y": "-110 + smooth($(in_GxWDnX6D7bxk_ratio), 0.05) * 170",
+									"alpha": "if($(in_GxWDnX6D7bxk_scrollable), if($(in_GxWDnX6D7bxk_focus), 1, 0.45), 0)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "qfn3nTGo3E31",
+								"id": "fDI59xsN8gzj",
 								"name": "field",
 								"type": "vector",
 								"visible": true,
@@ -2295,7 +2666,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "t6o-DfYgvxf3",
+												"id": "NsgzqlTgoWfC",
 												"type": "symbol",
 												"transform": [
 													1,
@@ -2306,7 +2677,7 @@
 													0
 												],
 												"opacity": 1,
-												"symbolId": "wpidZeSfu8L8",
+												"symbolId": "WpiPWLEvbv1V",
 												"firstFrame": 0,
 												"loop": "loop"
 											}
@@ -2322,7 +2693,7 @@
 							},
 							{
 								"kind": "layer",
-								"id": "61b0a_OPFlx-",
+								"id": "2PN6WrwqR_Hv",
 								"name": "ring",
 								"type": "vector",
 								"visible": true,
@@ -2337,7 +2708,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "BwDV-ySe6-1G",
+												"id": "qFJEIEff4YA5",
 												"type": "symbol",
 												"transform": [
 													1,
@@ -2348,7 +2719,7 @@
 													0
 												],
 												"opacity": 1,
-												"symbolId": "hWQxrJnhavMw",
+												"symbolId": "lzE-o68d_C17",
 												"firstFrame": 0,
 												"loop": "loop"
 											}
@@ -2359,12 +2730,12 @@
 									"kind": "symbol"
 								},
 								"binds": {
-									"alpha": "smooth(if($(in_QfrSg2Z5rulx_focus), 1, 0), 0.08)"
+									"alpha": "smooth(if($(in_GxWDnX6D7bxk_focus), 1, 0), 0.08)"
 								}
 							},
 							{
 								"kind": "layer",
-								"id": "AJGtzgIsbVy-",
+								"id": "ScTiWQtbgXJG",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -2388,21 +2759,21 @@
 			],
 			"values": [
 				{
-					"id": "in_QfrSg2Z5rulx_focus",
+					"id": "in_GxWDnX6D7bxk_focus",
 					"name": "focus",
 					"kind": "input",
 					"type": "switch",
 					"default": false
 				},
 				{
-					"id": "in_QfrSg2Z5rulx_ratio",
+					"id": "in_GxWDnX6D7bxk_ratio",
 					"name": "ratio",
 					"kind": "input",
 					"type": "number",
 					"default": 0
 				},
 				{
-					"id": "in_QfrSg2Z5rulx_scrollable",
+					"id": "in_GxWDnX6D7bxk_scrollable",
 					"name": "scrollable",
 					"kind": "input",
 					"type": "switch",
@@ -2416,18 +2787,498 @@
 				}
 			}
 		},
-		"lY8WiWujlROn": {
-			"id": "lY8WiWujlROn",
-			"name": "Face 220x56",
+		"j530mTZgtrwp": {
+			"id": "j530mTZgtrwp",
+			"name": "List",
 			"scenes": [
 				{
-					"id": "CNDZxGIMUsKo",
+					"id": "pHnoE-TaUlS_",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "rgsfXSUgEk5z",
+								"id": "7nEs2XyupNR4",
+								"name": "item",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": [
+											{
+												"id": "zASpiqezrDm0",
+												"type": "symbol",
+												"transform": [
+													1,
+													0,
+													0,
+													1,
+													0,
+													0
+												],
+												"opacity": 1,
+												"symbolId": "Yau92pqhJWW2",
+												"firstFrame": 0,
+												"loop": "loop"
+											}
+										]
+									}
+								],
+								"object": {
+									"kind": "symbol"
+								}
+							},
+							{
+								"kind": "layer",
+								"id": "BxgzwkwcAJl_",
+								"name": "Layer 1",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": []
+									}
+								]
+							}
+						],
+						"length": 1
+					}
+				}
+			],
+			"folder": "ui",
+			"plugins": {
+				"ui": {
+					"role": "list",
+					"layout": "column"
+				}
+			}
+		},
+		"Yau92pqhJWW2": {
+			"id": "Yau92pqhJWW2",
+			"name": "List Row",
+			"scenes": [
+				{
+					"id": "g5bXGWA-Ygrq",
+					"name": "Scene 1",
+					"timeline": {
+						"rows": [
+							{
+								"kind": "layer",
+								"id": "8E3UKvJsX6mI",
+								"name": "detail",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": [
+											{
+												"id": "pC1vgGDBloJK",
+												"type": "text",
+												"transform": [
+													1,
+													0,
+													0,
+													1,
+													60,
+													-11
+												],
+												"opacity": 1,
+												"content": "detail",
+												"box": {
+													"w": 100,
+													"h": 19
+												},
+												"font": {
+													"family": "sans-serif",
+													"size": 15,
+													"color": "9aa0b8ff",
+													"bold": false,
+													"italic": false,
+													"align": "right"
+												},
+												"writingMode": "horizontal",
+												"verticalAlign": "top",
+												"letterSpacing": 0,
+												"lineHeight": 1.25,
+												"multiline": true,
+												"wordWrap": true,
+												"overflow": "visible"
+											}
+										]
+									}
+								],
+								"object": {
+									"kind": "text"
+								},
+								"binds": {
+									"text": "$(in_Yau92pqhJWW2_detail)"
+								}
+							},
+							{
+								"kind": "layer",
+								"id": "A7tfHUwzmedp",
+								"name": "label",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": [
+											{
+												"id": "gka7DETVQ3_j",
+												"type": "text",
+												"transform": [
+													1,
+													0,
+													0,
+													1,
+													-158,
+													-11
+												],
+												"opacity": 1,
+												"content": "Row",
+												"box": {
+													"w": 220,
+													"h": 22
+												},
+												"font": {
+													"family": "sans-serif",
+													"size": 17,
+													"color": "ffffffff",
+													"bold": false,
+													"italic": false,
+													"align": "left"
+												},
+												"writingMode": "horizontal",
+												"verticalAlign": "top",
+												"letterSpacing": 0,
+												"lineHeight": 1.25,
+												"multiline": true,
+												"wordWrap": true,
+												"overflow": "visible"
+											}
+										]
+									}
+								],
+								"object": {
+									"kind": "text"
+								},
+								"binds": {
+									"text": "$(in_Yau92pqhJWW2_label)"
+								}
+							},
+							{
+								"kind": "layer",
+								"id": "6VrVwd1DGwEp",
+								"name": "face",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": [
+											{
+												"id": "C_uDUqe1MZl8",
+												"type": "symbol",
+												"transform": [
+													1,
+													0,
+													0,
+													1,
+													0,
+													0
+												],
+												"opacity": 1,
+												"symbolId": "4pSXxZA2d1_z",
+												"firstFrame": 0,
+												"loop": "loop"
+											}
+										]
+									}
+								],
+								"object": {
+									"kind": "symbol"
+								},
+								"binds": {
+									"tint": "if($(in_Yau92pqhJWW2_disabled), #4a4f66, if($(in_Yau92pqhJWW2_focus), #4f6fd0, #34467f))"
+								}
+							},
+							{
+								"kind": "layer",
+								"id": "zgGYdPHWzjQf",
+								"name": "ring",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": [
+											{
+												"id": "Xz4O19mqZMcI",
+												"type": "symbol",
+												"transform": [
+													1,
+													0,
+													0,
+													1,
+													0,
+													0
+												],
+												"opacity": 1,
+												"symbolId": "6PGAUb4qbGHK",
+												"firstFrame": 0,
+												"loop": "loop"
+											}
+										]
+									}
+								],
+								"object": {
+									"kind": "symbol"
+								},
+								"binds": {
+									"alpha": "smooth(if($(in_Yau92pqhJWW2_focus), 1, 0), 0.08)"
+								}
+							},
+							{
+								"kind": "layer",
+								"id": "2SF7YZcaNlP_",
+								"name": "Layer 1",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": []
+									}
+								]
+							}
+						],
+						"length": 1
+					}
+				}
+			],
+			"values": [
+				{
+					"id": "in_Yau92pqhJWW2_focus",
+					"name": "focus",
+					"kind": "input",
+					"type": "switch",
+					"default": false
+				},
+				{
+					"id": "in_Yau92pqhJWW2_down",
+					"name": "down",
+					"kind": "input",
+					"type": "switch",
+					"default": false
+				},
+				{
+					"id": "in_Yau92pqhJWW2_disabled",
+					"name": "disabled",
+					"kind": "input",
+					"type": "switch",
+					"default": false
+				},
+				{
+					"id": "in_Yau92pqhJWW2_label",
+					"name": "label",
+					"kind": "input",
+					"type": "text",
+					"default": "Row"
+				},
+				{
+					"id": "in_Yau92pqhJWW2_detail",
+					"name": "detail",
+					"kind": "input",
+					"type": "text",
+					"default": ""
+				}
+			],
+			"folder": "ui",
+			"plugins": {
+				"ui": {
+					"role": "button"
+				}
+			}
+		},
+		"7nJ-7VY4HAaM": {
+			"id": "7nJ-7VY4HAaM",
+			"name": "Scroll View",
+			"scenes": [
+				{
+					"id": "VY4zR7WW2Xdd",
+					"name": "Scene 1",
+					"timeline": {
+						"rows": [
+							{
+								"kind": "layer",
+								"id": "xVHUCI5WoLyB",
+								"name": "thumb",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": [
+											{
+												"id": "o8FzREn8vTxW",
+												"type": "symbol",
+												"transform": [
+													1,
+													0,
+													0,
+													1,
+													370,
+													0
+												],
+												"opacity": 1,
+												"symbolId": "of-okiJb1N9G",
+												"firstFrame": 0,
+												"loop": "loop"
+											}
+										]
+									}
+								],
+								"object": {
+									"kind": "symbol"
+								},
+								"binds": {
+									"y": "smooth($(in_7nJ-7VY4HAaM_ratio), 0.05) * 180",
+									"alpha": "if($(in_7nJ-7VY4HAaM_scrollable), 1, 0)"
+								}
+							},
+							{
+								"kind": "layer",
+								"id": "J6DxgEx2rZ1b",
+								"name": "content",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": [
+											{
+												"id": "MX7v62BWBqE9",
+												"type": "symbol",
+												"transform": [
+													1,
+													0,
+													0,
+													1,
+													0,
+													0
+												],
+												"opacity": 1,
+												"symbolId": "-eYG6KZ6BDbR",
+												"firstFrame": 0,
+												"loop": "loop"
+											}
+										]
+									}
+								],
+								"object": {
+									"kind": "symbol"
+								}
+							},
+							{
+								"kind": "layer",
+								"id": "mj-st37orzMA",
+								"name": "view",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": [
+											{
+												"id": "KI1BZASQYPtt",
+												"type": "symbol",
+												"transform": [
+													1,
+													0,
+													0,
+													1,
+													0,
+													0
+												],
+												"opacity": 1,
+												"symbolId": "W6A_BOxf3RS9",
+												"firstFrame": 0,
+												"loop": "loop"
+											}
+										]
+									}
+								],
+								"object": {
+									"kind": "symbol"
+								}
+							},
+							{
+								"kind": "layer",
+								"id": "27-vvIo-ve_c",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -2442,7 +3293,139 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "TTRzVnL54bMh",
+												"id": "JblWJO3Zwc6X",
+												"type": "shape",
+												"transform": [
+													1,
+													0,
+													0,
+													1,
+													0,
+													0
+												],
+												"opacity": 1,
+												"rings": [
+													[
+														354,
+														-4,
+														356.5881904510252,
+														-3.659258262890683,
+														359,
+														-2.6602540378443873,
+														361.0710678118655,
+														-1.0710678118654746,
+														362.66025403784437,
+														1,
+														363.65925826289066,
+														3.411809548974793,
+														364,
+														6,
+														364,
+														234,
+														363.65925826289066,
+														236.5881904510252,
+														362.66025403784437,
+														239,
+														361.0710678118655,
+														241.07106781186548,
+														359,
+														242.6602540378444,
+														356.5881904510252,
+														243.6592582628907,
+														354,
+														244,
+														6.000000000000001,
+														244,
+														3.4118095489747935,
+														243.6592582628907,
+														1.0000000000000018,
+														242.6602540378444,
+														-1.0710678118654746,
+														241.07106781186548,
+														-2.6602540378443855,
+														239,
+														-3.659258262890683,
+														236.5881904510252,
+														-4,
+														234,
+														-4,
+														6.000000000000001,
+														-3.659258262890683,
+														3.411809548974792,
+														-2.660254037844389,
+														1.0000000000000027,
+														-1.0710678118654773,
+														-1.0710678118654746,
+														0.9999999999999956,
+														-2.6602540378443855,
+														3.4118095489747935,
+														-3.659258262890683,
+														5.999999999999998,
+														-4
+													]
+												],
+												"fill": "141a30ff"
+											}
+										]
+									}
+								]
+							}
+						],
+						"length": 1
+					}
+				}
+			],
+			"values": [
+				{
+					"id": "in_7nJ-7VY4HAaM_ratio",
+					"name": "ratio",
+					"kind": "input",
+					"type": "number",
+					"default": 0
+				},
+				{
+					"id": "in_7nJ-7VY4HAaM_scrollable",
+					"name": "scrollable",
+					"kind": "input",
+					"type": "switch",
+					"default": true
+				}
+			],
+			"folder": "ui",
+			"plugins": {
+				"ui": {
+					"role": "scroll",
+					"layout": "column"
+				}
+			}
+		},
+		"b5X3ibI8LFtc": {
+			"id": "b5X3ibI8LFtc",
+			"name": "Face 220x56",
+			"scenes": [
+				{
+					"id": "4iXnf7f9ktPF",
+					"name": "Scene 1",
+					"timeline": {
+						"rows": [
+							{
+								"kind": "layer",
+								"id": "4--4nFEy46Ec",
+								"name": "Layer 1",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": [
+											{
+												"id": "V7xoIX6EX7re",
 												"type": "shape",
 												"transform": [
 													1,
@@ -2526,18 +3509,18 @@
 			],
 			"folder": "ui/parts"
 		},
-		"IrRGmD1o1QgW": {
-			"id": "IrRGmD1o1QgW",
+		"XN-Xeo3Gkwai": {
+			"id": "XN-Xeo3Gkwai",
 			"name": "Ring 220x56",
 			"scenes": [
 				{
-					"id": "sGXCyf8waerG",
+					"id": "z9mqAxTq4bFR",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "w2ez9jwOqg0z",
+								"id": "QIRX4mn6_pW_",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -2552,7 +3535,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "oLeba8cIWI8Y",
+												"id": "CE4nU6LeG7lr",
 												"type": "shape",
 												"transform": [
 													1,
@@ -2694,18 +3677,18 @@
 			],
 			"folder": "ui/parts"
 		},
-		"5hEVMa98sAyM": {
-			"id": "5hEVMa98sAyM",
+		"9AbeqKaGWj2T": {
+			"id": "9AbeqKaGWj2T",
 			"name": "Hold bar",
 			"scenes": [
 				{
-					"id": "X1_Yufj4A6pP",
+					"id": "cZoDs5WfxQEM",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "6rE1v--bWPon",
+								"id": "kBpo20S0cgHm",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -2720,7 +3703,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "unRBmmBV1SBw",
+												"id": "FNkkQdI_92x4",
 												"type": "shape",
 												"transform": [
 													1,
@@ -2804,18 +3787,18 @@
 			],
 			"folder": "ui/parts"
 		},
-		"Em_aBKvAR89l": {
-			"id": "Em_aBKvAR89l",
+		"tSSif2NqjOYS": {
+			"id": "tSSif2NqjOYS",
 			"name": "Check tick",
 			"scenes": [
 				{
-					"id": "shZQCXTt-zlF",
+					"id": "vI6mXO5jgytd",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "pVH8vWf6LZnG",
+								"id": "qpDp_JNa4y0B",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -2830,7 +3813,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "ve0HY1KErgsm",
+												"id": "J-ac5pAK0VdQ",
 												"type": "shape",
 												"transform": [
 													1,
@@ -2870,18 +3853,18 @@
 			],
 			"folder": "ui/parts"
 		},
-		"JVP2kInDq2mi": {
-			"id": "JVP2kInDq2mi",
+		"37ihGSFGFtU_": {
+			"id": "37ihGSFGFtU_",
 			"name": "Check box",
 			"scenes": [
 				{
-					"id": "2lFNeobr2mDo",
+					"id": "eycCdeYjUkc2",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "dA9tbvJ2Dr-m",
+								"id": "mplU5Ox_oFCF",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -2896,7 +3879,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "uyLXKWddVf7L",
+												"id": "PDbJom0CTU6s",
 												"type": "shape",
 												"transform": [
 													1,
@@ -2980,18 +3963,18 @@
 			],
 			"folder": "ui/parts"
 		},
-		"X-GWBXGSmLbA": {
-			"id": "X-GWBXGSmLbA",
+		"-PxUZ4lLksP6": {
+			"id": "-PxUZ4lLksP6",
 			"name": "Check ring",
 			"scenes": [
 				{
-					"id": "qaCsGJeSg9zL",
+					"id": "SQ1u2LH_AKnD",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "mNiXNQPJNy9t",
+								"id": "U63mMb0F-s_L",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -3006,7 +3989,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "h1GR6uvtIKNI",
+												"id": "NLt_lNr5AOrh",
 												"type": "shape",
 												"transform": [
 													1,
@@ -3148,18 +4131,18 @@
 			],
 			"folder": "ui/parts"
 		},
-		"dre7_6oZwhxs": {
-			"id": "dre7_6oZwhxs",
+		"pU6r7J8v6UP0": {
+			"id": "pU6r7J8v6UP0",
 			"name": "Face 150x44",
 			"scenes": [
 				{
-					"id": "M6m2dqtLuIcw",
+					"id": "twUTcT0Pj6_U",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "FUYjRVKWUj-G",
+								"id": "FIg5G1PxlMLU",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -3174,7 +4157,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "b0H-EgJrB9Wg",
+												"id": "Z-T2HepVBKQV",
 												"type": "shape",
 												"transform": [
 													1,
@@ -3258,18 +4241,18 @@
 			],
 			"folder": "ui/parts"
 		},
-		"IeFuZx8YOSTw": {
-			"id": "IeFuZx8YOSTw",
+		"o1podgZML-PO": {
+			"id": "o1podgZML-PO",
 			"name": "Ring 150x44",
 			"scenes": [
 				{
-					"id": "e-cEa_cY5Q7c",
+					"id": "nZ6FX9qUuesm",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "nDw-HdXkN1pq",
+								"id": "BAjO9TxfQkpY",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -3284,7 +4267,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "Rfod2mcQeG6J",
+												"id": "eTNRC-81mdD5",
 												"type": "shape",
 												"transform": [
 													1,
@@ -3426,18 +4409,18 @@
 			],
 			"folder": "ui/parts"
 		},
-		"fBCSGoT98MW3": {
-			"id": "fBCSGoT98MW3",
+		"W7cTeqOCfomr": {
+			"id": "W7cTeqOCfomr",
 			"name": "Slider knob",
 			"scenes": [
 				{
-					"id": "LfqFIZdFHFNt",
+					"id": "nuW4qdJI40j_",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "N-ipCQgU9bci",
+								"id": "swk1xLozo3dA",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -3452,7 +4435,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "NcKiKJKvf-Z4",
+												"id": "O-0diCfpMV3m",
 												"type": "shape",
 												"transform": [
 													1,
@@ -3536,18 +4519,18 @@
 			],
 			"folder": "ui/parts"
 		},
-		"NgigMG1QPVyp": {
-			"id": "NgigMG1QPVyp",
+		"f1fXkTtP3nEi": {
+			"id": "f1fXkTtP3nEi",
 			"name": "Slider knob ring",
 			"scenes": [
 				{
-					"id": "-LbLpObhLIXm",
+					"id": "AgqEZ_-IRmTO",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "1fh9m3c17rUj",
+								"id": "KQQ-6b8ZpVUU",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -3562,7 +4545,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "m0qRIDRVOnUz",
+												"id": "JNngImpmHytL",
 												"type": "shape",
 												"transform": [
 													1,
@@ -3704,18 +4687,18 @@
 			],
 			"folder": "ui/parts"
 		},
-		"EU2VSKaR6vie": {
-			"id": "EU2VSKaR6vie",
+		"nWfCP3-mFUIE": {
+			"id": "nWfCP3-mFUIE",
 			"name": "Slider fill",
 			"scenes": [
 				{
-					"id": "STg_xdr0NE1I",
+					"id": "WS5KpTPmMmJA",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "9OlznPz_YfTG",
+								"id": "eaU__wo6WKGI",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -3730,7 +4713,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "uafov4dbnxVP",
+												"id": "NVwjflZiiMit",
 												"type": "shape",
 												"transform": [
 													1,
@@ -3814,18 +4797,18 @@
 			],
 			"folder": "ui/parts"
 		},
-		"h8OdN1jJt4e6": {
-			"id": "h8OdN1jJt4e6",
+		"Hc9U26qFbHNn": {
+			"id": "Hc9U26qFbHNn",
 			"name": "Slider track",
 			"scenes": [
 				{
-					"id": "SjTPPDYAHQKn",
+					"id": "Fl1TP4WSw8PS",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "Yasya6UNRGqz",
+								"id": "0q-4TkyHcibe",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -3840,7 +4823,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "B3s7TiUi9yv2",
+												"id": "NdqoUKxAgDTz",
 												"type": "shape",
 												"transform": [
 													1,
@@ -3924,18 +4907,18 @@
 			],
 			"folder": "ui/parts"
 		},
-		"AZV79W6KARbP": {
-			"id": "AZV79W6KARbP",
+		"Svnk5C8xXq7y": {
+			"id": "Svnk5C8xXq7y",
 			"name": "Selector arrow",
 			"scenes": [
 				{
-					"id": "lP1QTb9v9z1A",
+					"id": "3-cYbfRI-yFF",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "ZT2MFVHhKfI1",
+								"id": "K113o79kEOod",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -3950,7 +4933,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "8TlVOjTP5mMl",
+												"id": "Mj1OUBveAyH0",
 												"type": "shape",
 												"transform": [
 													1,
@@ -3984,18 +4967,18 @@
 			],
 			"folder": "ui/parts"
 		},
-		"HKn9q4VQukfn": {
-			"id": "HKn9q4VQukfn",
+		"Cn62lNN9tiZW": {
+			"id": "Cn62lNN9tiZW",
 			"name": "Face 220x44",
 			"scenes": [
 				{
-					"id": "NjwKNj1PoDRx",
+					"id": "eHHbpQjK519j",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "FOvlUxbGxn9M",
+								"id": "GwWnPmYE4f7z",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -4010,7 +4993,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "XznpcKjtVth8",
+												"id": "WVYEzlQKlTFU",
 												"type": "shape",
 												"transform": [
 													1,
@@ -4094,18 +5077,18 @@
 			],
 			"folder": "ui/parts"
 		},
-		"N5tk87QSpAXe": {
-			"id": "N5tk87QSpAXe",
+		"NQYEo8D8ZSxG": {
+			"id": "NQYEo8D8ZSxG",
 			"name": "Ring 220x44",
 			"scenes": [
 				{
-					"id": "xZfmRLvI3Ily",
+					"id": "PjB61Ayw41nF",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "3JjAqjGzLSb9",
+								"id": "PfEIxd2XF-vB",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -4120,7 +5103,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "C63V6UG2NSkT",
+												"id": "9eY1zWjNaZFz",
 												"type": "shape",
 												"transform": [
 													1,
@@ -4262,18 +5245,177 @@
 			],
 			"folder": "ui/parts"
 		},
-		"GR3SrzyWwvTa": {
-			"id": "GR3SrzyWwvTa",
-			"name": "Text field box",
+		"h5mG7H-8wHzU": {
+			"id": "h5mG7H-8wHzU",
+			"name": "Dropdown Option",
 			"scenes": [
 				{
-					"id": "LR1dcnh7E5-U",
+					"id": "nyncSRipKZQ8",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "9J2hhHgkmcZU",
+								"id": "psSbb3Oc0KMw",
+								"name": "label",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": [
+											{
+												"id": "DzFC3FEToFnM",
+												"type": "text",
+												"transform": [
+													1,
+													0,
+													0,
+													1,
+													-96,
+													-11
+												],
+												"opacity": 1,
+												"content": "Option",
+												"box": {
+													"w": 192,
+													"h": 22
+												},
+												"font": {
+													"family": "sans-serif",
+													"size": 17,
+													"color": "ffffffff",
+													"bold": false,
+													"italic": false,
+													"align": "left"
+												},
+												"writingMode": "horizontal",
+												"verticalAlign": "top",
+												"letterSpacing": 0,
+												"lineHeight": 1.25,
+												"multiline": true,
+												"wordWrap": true,
+												"overflow": "visible"
+											}
+										]
+									}
+								],
+								"object": {
+									"kind": "text"
+								},
+								"binds": {
+									"text": "if($(in_h5mG7H-8wHzU_on), \"✓ \" + $(in_h5mG7H-8wHzU_label), $(in_h5mG7H-8wHzU_label))"
+								}
+							},
+							{
+								"kind": "layer",
+								"id": "mb98SVByuXG8",
+								"name": "face",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": [
+											{
+												"id": "ya1GQA6msSLL",
+												"type": "symbol",
+												"transform": [
+													1,
+													0,
+													0,
+													1,
+													0,
+													0
+												],
+												"opacity": 1,
+												"symbolId": "EJT7arBRaaJV",
+												"firstFrame": 0,
+												"loop": "loop"
+											}
+										]
+									}
+								],
+								"object": {
+									"kind": "symbol"
+								},
+								"binds": {
+									"tint": "if($(in_h5mG7H-8wHzU_focus), #4f6fd0, #141a30)"
+								}
+							},
+							{
+								"kind": "layer",
+								"id": "qsG9EZnGR1QX",
+								"name": "Layer 1",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": []
+									}
+								]
+							}
+						],
+						"length": 1
+					}
+				}
+			],
+			"values": [
+				{
+					"id": "in_h5mG7H-8wHzU_focus",
+					"name": "focus",
+					"kind": "input",
+					"type": "switch",
+					"default": false
+				},
+				{
+					"id": "in_h5mG7H-8wHzU_on",
+					"name": "on",
+					"kind": "input",
+					"type": "switch",
+					"default": false
+				},
+				{
+					"id": "in_h5mG7H-8wHzU_label",
+					"name": "label",
+					"kind": "input",
+					"type": "text",
+					"default": "Option"
+				}
+			],
+			"folder": "ui"
+		},
+		"lx15y2mgsKCF": {
+			"id": "lx15y2mgsKCF",
+			"name": "Dropdown arrow",
+			"scenes": [
+				{
+					"id": "FPcUwZcOL5Ua",
+					"name": "Scene 1",
+					"timeline": {
+						"rows": [
+							{
+								"kind": "layer",
+								"id": "dOAnhN5EmhwF",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -4288,7 +5430,67 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "orFa7FGSnhqQ",
+												"id": "g28-lt29FEgH",
+												"type": "shape",
+												"transform": [
+													1,
+													0,
+													0,
+													1,
+													0,
+													0
+												],
+												"opacity": 1,
+												"rings": [
+													[
+														-8,
+														-4,
+														8,
+														-4,
+														0,
+														6
+													]
+												],
+												"fill": "ffffffff"
+											}
+										]
+									}
+								]
+							}
+						],
+						"length": 1
+					}
+				}
+			],
+			"folder": "ui/parts"
+		},
+		"ET0HJyBR5wRo": {
+			"id": "ET0HJyBR5wRo",
+			"name": "Text field box",
+			"scenes": [
+				{
+					"id": "yYsffWIGlxL_",
+					"name": "Scene 1",
+					"timeline": {
+						"rows": [
+							{
+								"kind": "layer",
+								"id": "_r4D56p53rwg",
+								"name": "Layer 1",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": [
+											{
+												"id": "7xwZ4lcwMdHK",
 												"type": "shape",
 												"transform": [
 													1,
@@ -4372,18 +5574,18 @@
 			],
 			"folder": "ui/parts"
 		},
-		"8zya8fGeIgMu": {
-			"id": "8zya8fGeIgMu",
+		"TXxoEvasJgYV": {
+			"id": "TXxoEvasJgYV",
 			"name": "HTML view thumb",
 			"scenes": [
 				{
-					"id": "n--NPq3_fmz2",
+					"id": "SUbYL9kN5CwN",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "wHBSZqXar9AR",
+								"id": "ZD4Q0oFwXBsO",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -4398,7 +5600,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "syUB0I4iy9jd",
+												"id": "waqqPga3o69P",
 												"type": "shape",
 												"transform": [
 													1,
@@ -4482,18 +5684,18 @@
 			],
 			"folder": "ui/parts"
 		},
-		"wpidZeSfu8L8": {
-			"id": "wpidZeSfu8L8",
+		"WpiPWLEvbv1V": {
+			"id": "WpiPWLEvbv1V",
 			"name": "HTML view box",
 			"scenes": [
 				{
-					"id": "_BRE4xoMycuf",
+					"id": "saE17LNHJqUx",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "w0CPPV-Q4krg",
+								"id": "QJonMCOSOnNT",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -4508,7 +5710,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "myN_utuXOhcK",
+												"id": "nNrlZ0VkiuKC",
 												"type": "shape",
 												"transform": [
 													1,
@@ -4592,18 +5794,18 @@
 			],
 			"folder": "ui/parts"
 		},
-		"hWQxrJnhavMw": {
-			"id": "hWQxrJnhavMw",
+		"lzE-o68d_C17": {
+			"id": "lzE-o68d_C17",
 			"name": "HTML view ring",
 			"scenes": [
 				{
-					"id": "A0Qq0KEWdUfM",
+					"id": "oKHC848sUiIb",
 					"name": "Scene 1",
 					"timeline": {
 						"rows": [
 							{
 								"kind": "layer",
-								"id": "lHEVXD0__WP7",
+								"id": "btmfOomZSk4Z",
 								"name": "Layer 1",
 								"type": "vector",
 								"visible": true,
@@ -4618,7 +5820,7 @@
 										"length": 1,
 										"elements": [
 											{
-												"id": "bpnjKs0IKqNU",
+												"id": "Fpbs1JNbet7Q",
 												"type": "shape",
 												"transform": [
 													1,
@@ -4748,6 +5950,683 @@
 													]
 												],
 												"fill": "ffd166ff"
+											}
+										]
+									}
+								]
+							}
+						],
+						"length": 1
+					}
+				}
+			],
+			"folder": "ui/parts"
+		},
+		"4pSXxZA2d1_z": {
+			"id": "4pSXxZA2d1_z",
+			"name": "Row face",
+			"scenes": [
+				{
+					"id": "1PXQlWIFo-dI",
+					"name": "Scene 1",
+					"timeline": {
+						"rows": [
+							{
+								"kind": "layer",
+								"id": "8dnfD8_EyHFw",
+								"name": "Layer 1",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": [
+											{
+												"id": "atj-ZP5jYjYF",
+												"type": "shape",
+												"transform": [
+													1,
+													0,
+													0,
+													1,
+													0,
+													0
+												],
+												"opacity": 1,
+												"rings": [
+													[
+														164,
+														-20,
+														165.55291427061513,
+														-19.79555495773441,
+														167,
+														-19.196152422706632,
+														168.2426406871193,
+														-18.242640687119284,
+														169.19615242270663,
+														-17,
+														169.7955549577344,
+														-15.552914270615124,
+														170,
+														-14,
+														170,
+														14,
+														169.7955549577344,
+														15.552914270615124,
+														169.19615242270663,
+														17,
+														168.2426406871193,
+														18.242640687119284,
+														167,
+														19.196152422706632,
+														165.55291427061513,
+														19.79555495773441,
+														164,
+														20,
+														-164,
+														20,
+														-165.55291427061513,
+														19.79555495773441,
+														-167,
+														19.196152422706632,
+														-168.2426406871193,
+														18.242640687119284,
+														-169.19615242270663,
+														17,
+														-169.7955549577344,
+														15.552914270615123,
+														-170,
+														14,
+														-170,
+														-14,
+														-169.7955549577344,
+														-15.552914270615124,
+														-169.19615242270663,
+														-17,
+														-168.2426406871193,
+														-18.242640687119284,
+														-167,
+														-19.196152422706632,
+														-165.55291427061513,
+														-19.79555495773441,
+														-164,
+														-20
+													]
+												],
+												"fill": "ffffffff"
+											}
+										]
+									}
+								]
+							}
+						],
+						"length": 1
+					}
+				}
+			],
+			"folder": "ui/parts"
+		},
+		"6PGAUb4qbGHK": {
+			"id": "6PGAUb4qbGHK",
+			"name": "Row ring",
+			"scenes": [
+				{
+					"id": "-wk2G2mBchwC",
+					"name": "Scene 1",
+					"timeline": {
+						"rows": [
+							{
+								"kind": "layer",
+								"id": "PIYGr2geEW6O",
+								"name": "Layer 1",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": [
+											{
+												"id": "WCYJ5CC3rNv7",
+												"type": "shape",
+												"transform": [
+													1,
+													0,
+													0,
+													1,
+													0,
+													0
+												],
+												"opacity": 1,
+												"rings": [
+													[
+														164,
+														-25,
+														166.84700949612773,
+														-24.62518408917975,
+														169.5,
+														-23.526279441628827,
+														171.77817459305203,
+														-21.77817459305202,
+														173.52627944162882,
+														-19.5,
+														174.62518408917975,
+														-16.84700949612773,
+														175,
+														-14,
+														175,
+														14,
+														174.62518408917975,
+														16.84700949612773,
+														173.52627944162882,
+														19.5,
+														171.77817459305203,
+														21.77817459305202,
+														169.5,
+														23.526279441628823,
+														166.84700949612773,
+														24.62518408917975,
+														164,
+														25,
+														-164,
+														25,
+														-166.84700949612773,
+														24.62518408917975,
+														-169.5,
+														23.526279441628827,
+														-171.77817459305203,
+														21.77817459305202,
+														-173.52627944162882,
+														19.500000000000004,
+														-174.62518408917975,
+														16.847009496127725,
+														-175,
+														14.000000000000002,
+														-175,
+														-13.999999999999998,
+														-174.62518408917975,
+														-16.84700949612773,
+														-173.52627944162882,
+														-19.499999999999996,
+														-171.77817459305203,
+														-21.77817459305202,
+														-169.5,
+														-23.526279441628823,
+														-166.84700949612773,
+														-24.62518408917975,
+														-164,
+														-25
+													],
+													[
+														-164,
+														-22,
+														-166.07055236082016,
+														-21.727406610312546,
+														-168,
+														-20.928203230275507,
+														-169.65685424949237,
+														-19.65685424949238,
+														-170.9282032302755,
+														-17.999999999999996,
+														-171.72740661031256,
+														-16.070552360820166,
+														-172,
+														-13.999999999999998,
+														-172,
+														14.000000000000002,
+														-171.72740661031256,
+														16.070552360820166,
+														-170.9282032302755,
+														18.000000000000004,
+														-169.65685424949237,
+														19.65685424949238,
+														-168,
+														20.92820323027551,
+														-166.07055236082016,
+														21.727406610312546,
+														-164,
+														22,
+														164,
+														22,
+														166.07055236082016,
+														21.727406610312546,
+														168,
+														20.928203230275507,
+														169.65685424949237,
+														19.65685424949238,
+														170.9282032302755,
+														18,
+														171.72740661031256,
+														16.070552360820166,
+														172,
+														14,
+														172,
+														-14,
+														171.72740661031256,
+														-16.070552360820166,
+														170.9282032302755,
+														-18,
+														169.65685424949237,
+														-19.65685424949238,
+														168,
+														-20.92820323027551,
+														166.07055236082016,
+														-21.727406610312546,
+														164,
+														-22
+													]
+												],
+												"fill": "ffd166ff"
+											}
+										]
+									}
+								]
+							}
+						],
+						"length": 1
+					}
+				}
+			],
+			"folder": "ui/parts"
+		},
+		"of-okiJb1N9G": {
+			"id": "of-okiJb1N9G",
+			"name": "Scroll thumb",
+			"scenes": [
+				{
+					"id": "br-CvNe70Ys4",
+					"name": "Scene 1",
+					"timeline": {
+						"rows": [
+							{
+								"kind": "layer",
+								"id": "VL3BqRDvYJTl",
+								"name": "Layer 1",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": [
+											{
+												"id": "msp3LphUzeDh",
+												"type": "shape",
+												"transform": [
+													1,
+													0,
+													0,
+													1,
+													0,
+													0
+												],
+												"opacity": 1,
+												"rings": [
+													[
+														1.8369701987210297e-16,
+														0,
+														0.7764571353075622,
+														0.10222252113279495,
+														1.4999999999999996,
+														0.401923788646684,
+														2.121320343559643,
+														0.8786796564403576,
+														2.598076211353316,
+														1.5,
+														2.897777478867205,
+														2.223542864692438,
+														3,
+														3,
+														3,
+														57,
+														2.897777478867205,
+														57.77645713530756,
+														2.598076211353316,
+														58.5,
+														2.121320343559643,
+														59.121320343559645,
+														1.5000000000000004,
+														59.598076211353316,
+														0.7764571353075622,
+														59.897777478867205,
+														1.8369701987210297e-16,
+														60,
+														1.8369701987210297e-16,
+														60,
+														-0.7764571353075619,
+														59.897777478867205,
+														-1.4999999999999993,
+														59.598076211353316,
+														-2.1213203435596424,
+														59.121320343559645,
+														-2.5980762113533156,
+														58.5,
+														-2.897777478867205,
+														57.77645713530756,
+														-3,
+														57,
+														-3,
+														3.0000000000000004,
+														-2.897777478867205,
+														2.223542864692438,
+														-2.5980762113533165,
+														1.5000000000000009,
+														-2.121320343559643,
+														0.8786796564403576,
+														-1.5000000000000013,
+														0.40192378864668443,
+														-0.7764571353075619,
+														0.10222252113279495,
+														-5.51091059616309e-16,
+														0
+													]
+												],
+												"fill": "ffffffff"
+											}
+										]
+									}
+								]
+							}
+						],
+						"length": 1
+					}
+				}
+			],
+			"folder": "ui/parts"
+		},
+		"-eYG6KZ6BDbR": {
+			"id": "-eYG6KZ6BDbR",
+			"name": "Scroll Content",
+			"scenes": [
+				{
+					"id": "v1AIOrDYUiSV",
+					"name": "Scene 1",
+					"timeline": {
+						"rows": [
+							{
+								"kind": "layer",
+								"id": "gLiy5UvRhgBD",
+								"name": "Layer 1",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": [
+											{
+												"id": "t23vEXLuQ4mT",
+												"type": "text",
+												"transform": [
+													1,
+													0,
+													0,
+													1,
+													12,
+													12
+												],
+												"opacity": 1,
+												"content": "Put the controls here",
+												"box": {
+													"w": 336,
+													"h": 20
+												},
+												"font": {
+													"family": "sans-serif",
+													"size": 16,
+													"color": "9aa0b8ff",
+													"bold": false,
+													"italic": false,
+													"align": "left"
+												},
+												"writingMode": "horizontal",
+												"verticalAlign": "top",
+												"letterSpacing": 0,
+												"lineHeight": 1.25,
+												"multiline": true,
+												"wordWrap": true,
+												"overflow": "visible"
+											}
+										]
+									}
+								]
+							}
+						],
+						"length": 1
+					}
+				}
+			],
+			"folder": "ui"
+		},
+		"W6A_BOxf3RS9": {
+			"id": "W6A_BOxf3RS9",
+			"name": "Scroll view window",
+			"scenes": [
+				{
+					"id": "q44XRl7wVGrz",
+					"name": "Scene 1",
+					"timeline": {
+						"rows": [
+							{
+								"kind": "layer",
+								"id": "CESlRVOk62nf",
+								"name": "Layer 1",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": [
+											{
+												"id": "YAHuh4G5waM5",
+												"type": "shape",
+												"transform": [
+													1,
+													0,
+													0,
+													1,
+													0,
+													0
+												],
+												"opacity": 1,
+												"rings": [
+													[
+														352,
+														0,
+														354.07055236082016,
+														0.2725933896874535,
+														356,
+														1.0717967697244903,
+														357.65685424949237,
+														2.3431457505076203,
+														358.9282032302755,
+														4,
+														359.7274066103125,
+														5.929447639179834,
+														360,
+														8,
+														360,
+														232,
+														359.7274066103125,
+														234.07055236082016,
+														358.9282032302755,
+														236,
+														357.65685424949237,
+														237.65685424949237,
+														356,
+														238.9282032302755,
+														354.07055236082016,
+														239.72740661031256,
+														352,
+														240,
+														8,
+														240,
+														5.929447639179835,
+														239.72740661031256,
+														4.000000000000002,
+														238.9282032302755,
+														2.3431457505076203,
+														237.65685424949237,
+														1.0717967697244921,
+														236,
+														0.2725933896874535,
+														234.07055236082016,
+														0,
+														232,
+														0,
+														8.000000000000002,
+														0.2725933896874535,
+														5.929447639179834,
+														1.0717967697244895,
+														4.000000000000002,
+														2.3431457505076185,
+														2.3431457505076203,
+														3.9999999999999964,
+														1.0717967697244921,
+														5.929447639179835,
+														0.2725933896874535,
+														7.999999999999998,
+														0
+													]
+												],
+												"fill": "ffffffff"
+											}
+										]
+									}
+								]
+							}
+						],
+						"length": 1
+					}
+				}
+			],
+			"folder": "ui/parts"
+		},
+		"EJT7arBRaaJV": {
+			"id": "EJT7arBRaaJV",
+			"name": "Option face",
+			"scenes": [
+				{
+					"id": "sQp95J5pYhuc",
+					"name": "Scene 1",
+					"timeline": {
+						"rows": [
+							{
+								"kind": "layer",
+								"id": "5HlRnVfPqHkC",
+								"name": "Layer 1",
+								"type": "vector",
+								"visible": true,
+								"locked": false,
+								"enabled": true,
+								"opacity": 1,
+								"blendMode": "normal",
+								"tags": [],
+								"keyframes": [
+									{
+										"index": 0,
+										"length": 1,
+										"elements": [
+											{
+												"id": "IbJ1M1Ci4GJE",
+												"type": "shape",
+												"transform": [
+													1,
+													0,
+													0,
+													1,
+													0,
+													0
+												],
+												"opacity": 1,
+												"rings": [
+													[
+														104,
+														-18,
+														105.55291427061512,
+														-17.79555495773441,
+														107,
+														-17.196152422706632,
+														108.24264068711929,
+														-16.242640687119284,
+														109.19615242270663,
+														-15,
+														109.79555495773441,
+														-13.552914270615124,
+														110,
+														-12,
+														110,
+														12,
+														109.79555495773441,
+														13.552914270615124,
+														109.19615242270663,
+														15,
+														108.24264068711929,
+														16.242640687119284,
+														107,
+														17.196152422706632,
+														105.55291427061512,
+														17.79555495773441,
+														104,
+														18,
+														-104,
+														18,
+														-105.55291427061512,
+														17.79555495773441,
+														-107,
+														17.196152422706632,
+														-108.24264068711929,
+														16.242640687119284,
+														-109.19615242270663,
+														15.000000000000002,
+														-109.79555495773441,
+														13.552914270615123,
+														-110,
+														12,
+														-110,
+														-12,
+														-109.79555495773441,
+														-13.552914270615124,
+														-109.19615242270663,
+														-14.999999999999998,
+														-108.24264068711929,
+														-16.242640687119284,
+														-107,
+														-17.196152422706632,
+														-105.55291427061512,
+														-17.79555495773441,
+														-104,
+														-18
+													]
+												],
+												"fill": "ffffffff"
 											}
 										]
 									}

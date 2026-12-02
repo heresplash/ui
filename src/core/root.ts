@@ -14,6 +14,8 @@ export class UiRoot implements UiHost {
 	/** layout px a full push of the scroll stick moves the view per millisecond */
 	scrollSpeed = 1.08;
 	private cursor: UiControl | null = null;
+	/** the player has pressed or pointed: until then the cursor is re-seated (reading order) whenever the screen changes */
+	touched = false;
 	private pointerOn: UiControl | null = null;
 	private readonly listeners = new Map<string, Set<Listener>>();
 
@@ -71,12 +73,22 @@ export class UiRoot implements UiHost {
 	}
 
 	treeChanged(): void {
+		if (!this.touched && this.top) {
+			const clear = (group: UiGroup): void => {
+				group.cursor = null;
+				for (const child of group.children) if ("children" in child) clear(child as UiGroup);
+			};
+			clear(this.top);
+			this.setFocus(this.top.enter(null, null));
+			return;
+		}
 		const at = this.cursor;
 		if (at && this.accepts(at) && at.focusable()) return;
 		this.setFocus(this.top?.enter(null, null) ?? null);
 	}
 
-	setFocus(control: UiControl | null): void {
+	/** `reveal` false = the pointer put it there: it is in view already, and a view the reader scrolled stays put */
+	setFocus(control: UiControl | null, reveal = true): void {
 		const from = this.cursor;
 		if (from === control) return;
 		if (control && !(this.accepts(control) && control.focusable())) return;
@@ -87,7 +99,7 @@ export class UiRoot implements UiHost {
 		if (control) {
 			for (let child: UiNode = control, group = control.parent; group; child = group, group = group.parent) {
 				group.cursor = child;
-				group.reveal(control);
+				if (reveal) group.reveal(control);
 			}
 			control.setFocused(true);
 		}
@@ -116,6 +128,7 @@ export class UiRoot implements UiHost {
 	/** one frame: `input` from the menu channel, `dt` in milliseconds */
 	update(input: UiInput, dt = 1000 / 60): void {
 		this.treeChanged();
+		if (input.ui_tap.length || input.ui_repeat.length) this.touched = true;
 		const at = this.cursor;
 		let used = false;
 		if (at) {
@@ -151,17 +164,19 @@ export class UiRoot implements UiHost {
 
 	/** the pointer is over `control` (null = over none) */
 	pointerMove(control: UiControl | null): void {
-		if (control && !this.cursor?.modal) this.setFocus(control);
+		if (control) this.touched = true;
+		if (control && !this.cursor?.modal) this.setFocus(control, false);
 	}
 
 	/** a press on `control` (null = on nothing of the top scope); false = not taken */
 	pointerDown(control: UiControl | null): boolean {
+		this.touched = true;
 		if (!control || !this.accepts(control) || !control.focusable()) {
 			if (this.cursor?.modal) this.cursor.release();
 			else if (this.top?.closeOnOutside) this.top.close();
 			return false;
 		}
-		this.setFocus(control);
+		this.setFocus(control, false);
 		this.pointerOn = control;
 		return true;
 	}

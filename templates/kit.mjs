@@ -38,7 +38,7 @@ function textFiles(dir, base = dir, out = {}) {
 }
 
 /** the template symbols by role → the name each has in the Library folder "ui" */
-export const TEMPLATES = { button: "Button", hold: "Hold Button", toggle: "Toggle", tab: "Tab", slider: "Slider", selector: "Selector", text: "Text Field", key: "Key Row", html: "HTML View" };
+export const TEMPLATES = { button: "Button", hold: "Hold Button", toggle: "Toggle", tab: "Tab", slider: "Slider", selector: "Selector", dropdown: "Dropdown", text: "Text Field", key: "Key Row", html: "HTML View", list: "List", row: "List Row", scroll: "Scroll View" };
 
 /**
  * Installs the built plugin (`pnpm build` → dist/plugin) and enables it in
@@ -402,5 +402,90 @@ export async function buildKit(ed) {
 	);
 	await t.ui({ symbolId: html }, { role: "html" });
 
-	return { button, hold, toggle, tab, slider, selector, text: textField, key, html };
+	// ---------------------------------------------------------------- Dropdown (closed: a face; open: a row per option, made from "option")
+	const optionFace = await part("Option face", () => t.shape(roundRect(-110, -18, 220, 36, 6), "#ffffff"));
+	const option = await t.symbol(
+		"Dropdown Option",
+		async (id) => {
+			await t.inputs(id, [["focus", "switch"], ["on", "switch"], ["label", "text", "Option"]]);
+			const body = await t.place(optionFace, 0, 0, "face");
+			const label = await t.ownText("label", -96, -11, 192, "Option", { size: 17, bold: false });
+			await t.binds([
+				[body, "tint", `if(focus, ${COLORS.faceOn}, ${COLORS.well})`],
+				[label, "text", `if(on, "✓ " + label, label)`],
+			]);
+		},
+		FOLDER
+	);
+	const arrowDown = await part("Dropdown arrow", () => t.shape([-8, -4, 8, -4, 0, 6], "#ffffff"));
+	const dropdown = await t.symbol(
+		"Dropdown",
+		async (id) => {
+			await t.inputs(id, [...STATES, ["open", "switch"], ["current", "text", "Option"], ["label", "text", "Label"]]);
+			const ring = await t.place(mid.ringId, 0, 0, "ring");
+			const body = await t.place(mid.faceId, 0, 0, "face");
+			const arrow = await t.place(arrowDown, 92, 0, "arrow");
+			const value = await t.ownText("current", -96, -12, 170, "Option", { size: 18 });
+			const label = await t.ownText("label", -110, -48, 220, "Label", { size: 16 });
+			await t.place(option, 0, 44, "option");
+			await t.binds([
+				[ring, "alpha", fade("focus")],
+				[body, "tint", `if(disabled, ${COLORS.off}, if(open, ${COLORS.faceOn}, ${COLORS.well}))`],
+				[arrow, "rotation", `smooth(if(open, 180, 0), 0.1)`],
+				[value, "text", "current"],
+				[label, "text", "label"],
+			]);
+		},
+		FOLDER
+	);
+	await t.ui({ symbolId: dropdown }, { role: "dropdown" });
+
+	// ---------------------------------------------------------------- List Row + List (a row per entry of setItems, made from "item")
+	const rowFace = await part("Row face", () => t.shape(roundRect(-170, -20, 340, 40, 6), "#ffffff"));
+	const rowRing = await part("Row ring", () => t.shape(frame(-172, -22, 344, 44, 8, 3), COLORS.ring));
+	const row = await t.symbol(
+		"List Row",
+		async (id) => {
+			await t.inputs(id, [...STATES, ["label", "text", "Row"], ["detail", "text", ""]]);
+			const ring = await t.place(rowRing, 0, 0, "ring");
+			const body = await t.place(rowFace, 0, 0, "face");
+			const label = await t.ownText("label", -158, -11, 220, "Row", { size: 17, bold: false });
+			const detail = await t.ownText("detail", 60, -11, 100, "detail", { size: 15, bold: false, align: "right", color: COLORS.dim });
+			await t.binds([
+				[ring, "alpha", fade("focus")],
+				[body, "tint", `if(disabled, ${COLORS.off}, if(focus, ${COLORS.faceOn}, ${COLORS.face}))`],
+				[label, "text", "label"],
+				[detail, "text", "detail"],
+			]);
+		},
+		FOLDER
+	);
+	await t.ui({ symbolId: row }, { role: "button" });
+	const list = await t.symbol("List", () => t.place(row, 0, 0, "item"), FOLDER);
+	await t.ui({ symbolId: list }, { role: "list", layout: "column" });
+
+	// ---------------------------------------------------------------- Scroll View ("content" seen through "view"; the thumb follows ratio)
+	const SV = { w: 360, h: 240 };
+	const viewRect = await part("Scroll view window", () => t.shape(roundRect(0, 0, SV.w, SV.h, 8), "#ffffff"));
+	const svThumb = await part("Scroll thumb", () => t.shape(roundRect(-3, 0, 6, 60, 3), "#ffffff"));
+	const content = await t.symbol("Scroll Content", () => t.text(12, 12, SV.w - 24, "Put the controls here", { size: 16, bold: false, color: COLORS.dim }), FOLDER);
+	const scroll = await t.symbol(
+		"Scroll View",
+		async (id) => {
+			await t.inputs(id, [["ratio", "number", 0], ["scrollable", "switch", true]]);
+			await t.shape(roundRect(-4, -4, SV.w + 8, SV.h + 8, 10), COLORS.well);
+			await ed.run("selection.deselect");
+			await t.place(viewRect, 0, 0, "view");
+			await t.place(content, 0, 0, "content");
+			const thumb = await t.place(svThumb, SV.w + 10, 0, "thumb");
+			await t.binds([
+				[thumb, "y", `smooth(ratio, 0.05) * ${SV.h - 60}`],
+				[thumb, "alpha", "if(scrollable, 1, 0)"],
+			]);
+		},
+		FOLDER
+	);
+	await t.ui({ symbolId: scroll }, { role: "scroll", layout: "column" });
+
+	return { button, hold, toggle, tab, slider, selector, dropdown, text: textField, key, html, list, row, scroll };
 }

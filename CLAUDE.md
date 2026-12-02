@@ -25,15 +25,18 @@ learnt from the owner's `domgameui` (read, not imported) and rewritten.
   "bundled"})` here.
 - The editor side this needs is on hm05 branch `feat/ui-kit` until merged:
   plugins carrying Library symbols (`plugin.json` "library",
-  `window.hm05.libraryItems`), pixi-heresplash `claimKeys` (the player
-  controls pause on Esc; this plugin claims their keys while it runs).
+  `window.hm05.libraryItems`). Pause = controlwrap's `escape` (Esc and a
+  pad's Start), which reaches the game as the clip event `escape` when no
+  menu used it; nothing claims keys (a game does not use the player's
+  "Player controls" entry).
 - Types of `pixi-heresplash` / `pixi.js` / `controlwrap` come from the
   checkouts beside this repo (`tsconfig.json` `paths`); controlwrap is
   bundled from `../../hocti_projects/domgameonline/libs/controlwrap`
   (`CONTROLWRAP=<repo>` to change) because npm only has 1.3.3.
 - **The contract with a symbol is its Inputs**, nothing else: `focus`,
   `down`, `disabled`, `on`, `ratio`, `current`, `index`, `progress`,
-  `editing`, `listening`, `active`, `label`; triggers `click`, `changed`.
+  `editing`, `listening`, `active`, `open`, `scrollable`, `label` (+ any
+  field of a data entry); triggers `click`, `changed`.
   An Input a symbol does not have is skipped. Never name one `value`: in a
   bind that word means "what the timeline says".
 - **A scope is open while its clip is visible**; hidden clips keep their
@@ -50,12 +53,31 @@ learnt from the owner's `domgameui` (read, not imported) and rewritten.
   **html** = `UiViewer` + `htmlView.ts` (markup or an iframe, overlaid,
   never interactive). Tab is `preventDefault`ed: the browser walking its
   focus off the page would stop every key.
+- Data (`rows.ts`): **list** = rows made from its `item` instance, one per
+  entry of `setItems(clip, entries)` (module function, read once per call),
+  kept by `itemKey` (`id`, or the text) so the cursor survives new data;
+  `itemOf(row)`. **dropdown** = `UiDropdown`, options from the field or
+  `setItems`; its open rows (from its `option` instance) float at the top
+  of the stage (`Ui.floating`, never muted). Rows live in a plain
+  container (`Rows.box`): a clip's layer holders drop objects they did not
+  place, and a clip whose parent is not a clip ticks by itself.
+- **scroll** = a `UiGroup` with a `UiScroll`: `view` is hidden and a
+  `Graphics` rectangle its size masks `content` — pixi only lets the
+  pointer through a mask whose own hit test says so, and a clip has none.
+  Its box (`node.rect`) is the window, not the content.
+- The pointer: hover / press focus never scroll a view (`setFocus(c,
+  false)`). The wheel is read from the canvas DOM event (`onWheel`, the
+  innermost scroll / html view under it): pixi's wheel event never reached
+  the clips' listeners. Overlays and the wheel convert with `cssScale`
+  (pixi's units are CSS px when the canvas is at the screen's ratio).
+- Until the player first presses or points (`UiRoot.touched`), the cursor
+  is re-seated in reading order whenever the screen changes, so the first
+  selection does not depend on which clip was found first.
 - Demos = the proof: `../demos/ui-controls`, `ui-menus`, `ui-pong`,
-  `ui-tabs` (`cd ../demos/_tools && node ../ui-<x>/build.mjs`; each plays
+  `ui-tabs`, `ui-lists` (`cd ../demos/_tools && node ../ui-<x>/build.mjs`; each plays
   the preview with the keyboard and asserts). After a change in `src/pixi`
-  or `templates`: build, then rebuild the four.
-- Not built yet: scroll containers and drop-downs in the pixi entry (the
-  core has them, tested), lists filled from data, drawing the text box /
+  or `templates`: build, then rebuild the five.
+- Not built yet: drawing the text box /
   HTML view INTO the canvas (HTML-in-canvas: still an origin trial; today
   both are overlays, always in front, sized in CSS px), fields shown only
   for their role (needs a plugin-format change in hm05).

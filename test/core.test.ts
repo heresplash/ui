@@ -340,12 +340,16 @@ describe("scroll", () => {
 		root.update(tap("down"));
 		root.update(tap("down"));
 		expect(scroll.y).toBe(20);
+		expect(unreachable(root)).toEqual([]);
+		expect(scroll.y).toBe(20);
 		root.update({ ...NO_INPUT, ui_scroll: { x: 0, y: 1 } }, 100);
 		expect(scroll.y).toBeCloseTo(128);
 		root.update(NO_INPUT);
 		expect(scroll.y).toBeCloseTo(128);
+		root.pointerMove(list.children[9] as UiButton);
+		expect(scroll.y).toBeCloseTo(128);
 		root.update(tap("up"));
-		expect(scroll.y).toBe(40);
+		expect(scroll.y).toBe(260);
 		root.update({ ...NO_INPUT, ui_scroll: { x: 0, y: 1 } }, 10000);
 		expect(scroll.y).toBe(300);
 	});

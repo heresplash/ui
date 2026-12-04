@@ -1,15 +1,26 @@
 import { Container, type EventMode, type FederatedPointerEvent, Graphics, Rectangle } from "pixi.js";
 import { Behaviour, type SymbolInstance } from "pixi-heresplash";
-import { linkTabs, type Rect, type Size, unreachable, UiButton, UiCapture, UiControl, UiDropdown, UiGroup, UiHoldButton, type UiNode, UiPager, UiRoot, UiScope, UiScroll, UiSelector, UiSlider, UiTextField, UiToggle, UiViewer } from "../core";
+import { linkTabs, type Part, type Rect, type Size, unreachable, UiButton, UiCapture, UiControl, UiDropdown, UiGroup, UiHoldButton, type UiNode, type UiOption, UiPager, UiRoot, UiScope, UiScroll, UiSelector, UiSlider, UiTextField, UiToggle, UiViewer } from "../core";
 import { PLUGIN, type UiData } from "./data";
 import { HtmlView } from "./htmlView";
 import { input } from "./input";
 import { type Item, itemLabel, Rows } from "./rows";
-import { TextBox } from "./textBox";
+import { type PageBox, TextBox } from "./textBox";
 
 export * from "../core";
 export { type GameInput, type InputSetup, input } from "./input";
 export { type Item, itemOf } from "./rows";
+
+/** what of a clip a press landed on: a selector's "left" / "right", or the index of one of its rows */
+function partOf(target: Container | null, clip: SymbolInstance, rows: Rows | undefined): Part | undefined {
+	const made = rows?.clips() ?? [];
+	for (let at = target; at && at !== clip; at = at.parent) {
+		if (at.label === "left" || at.label === "right") return at.label;
+		const row = made.indexOf(at as SymbolInstance);
+		if (row >= 0) return row;
+	}
+	return undefined;
+}
 
 interface Bound {
 	node: UiNode;
@@ -20,16 +31,21 @@ interface Bound {
 	overlay?: TextBox | HtmlView;
 	/** a pager's tab bar, once found */
 	bar?: UiGroup;
-	/** a list's or a drop-down's rows made from data */
+	/** rows made from data: a list's, a selector's options, a drop-down's or a text's suggestions */
 	rows?: Rows;
+	/** the rows are drawn over everything (an open list), shown while this says so */
+	floating?: () => boolean;
 	/** the `setItems` call shown */
 	itemsAt?: number;
-	/** per frame: Inputs that follow something other than the node's own state */
-	tick?: () => void;
+	/** per frame (dt in ms): what follows something other than the node's own state */
+	tick?: (dt: number) => void;
 }
 
 const given = new WeakMap<SymbolInstance, { items: readonly Item[]; at: number }>();
 let calls = 0;
+const nodes = new WeakMap<SymbolInstance, UiNode>();
+/** what a script set before the UI first saw the clip */
+const wanted = new WeakMap<SymbolInstance, { disabled?: boolean; value?: unknown }>();
 
 /**
  * The entries of a "list" (one row each, made from its "item" instance)
@@ -44,6 +60,43 @@ export function setItems(clip: SymbolInstance, items: readonly Item[]): void {
 	given.set(clip, { items: [...items], at: ++calls });
 }
 
+/**
+ * What a control or a group holds now: a toggle's on (true / false), a
+ * slider's number, a selector's option, a drop-down's option (Multiple:
+ * the list of them), a text; a group: the names of the toggles inside
+ * that are on (Pick one: the one name, "" = none). undefined for a clip
+ * the UI has not seen yet: one hidden when it started, or read before the
+ * plugin's entry script started (enabling the plugin binds it ahead of the
+ * scene's scripts).
+ */
+export function valueOf(clip: SymbolInstance): unknown {
+	const node = nodes.get(clip);
+	if (node instanceof UiToggle) return node.checked;
+	if (node instanceof UiDropdown) return node.multiple ? node.values : node.value;
+	if (node instanceof UiSlider || node instanceof UiSelector || node instanceof UiTextField || node instanceof UiCapture || node instanceof UiGroup) return node.value;
+	return undefined;
+}
+
+/** sets what `valueOf` reads (a group: the name(s) of the toggles to switch on) */
+export function setValue(clip: SymbolInstance, value: unknown): void {
+	const node = nodes.get(clip);
+	if (!node) return void wanted.set(clip, { ...wanted.get(clip), value });
+	if (node instanceof UiToggle) node.checked = Boolean(value);
+	else if (node instanceof UiSlider) node.value = Number(value);
+	else if (node instanceof UiDropdown) {
+		if (Array.isArray(value)) node.values = value.map(String);
+		else node.value = String(value);
+	} else if (node instanceof UiSelector || node instanceof UiTextField) node.value = String(value);
+	else if (node instanceof UiGroup) node.value = Array.isArray(value) ? value.map(String) : String(value);
+}
+
+/** a disabled control is shown but skipped; a disabled group switches off everything inside it */
+export function setDisabled(clip: SymbolInstance, disabled: boolean): void {
+	const node = nodes.get(clip);
+	if (node) node.disabled = disabled;
+	else wanted.set(clip, { ...wanted.get(clip), disabled });
+}
+
 
 const EVERYWHERE = new Rectangle(-1e6, -1e6, 2e6, 2e6);
 
@@ -54,6 +107,17 @@ const list = (text: string): string[] =>
 		.split(",")
 		.map((part) => part.trim())
 		.filter(Boolean);
+
+/** "Melee: Sword, Axe; Magic: Fire" → options under headings (a part without "name:" has none) */
+function grouped(text: string): UiOption[] {
+	return text.split(";").flatMap((part) => {
+		const named = /^\s*([^,:]+):(.*)$/s.exec(part);
+		const group = named ? named[1].trim() : "";
+		return list(named ? named[2] : part).map((label) => ({ label, group }));
+	});
+}
+
+const optionOf = (item: Item): string | UiOption => (typeof item === "string" ? item : { label: itemLabel(item), group: String(item.group ?? "") });
 
 function boxOf(clip: Container): Rect | null {
 	const b = clip.getBounds();
@@ -111,7 +175,7 @@ export default class Ui extends Behaviour {
 	private readonly muted = new Map<Container, EventMode>();
 	/** drawn over everything (an open drop-down's list): never switched off by a menu */
 	private readonly floating = new Set<Container>();
-	private held: { clip: SymbolInstance; node: UiControl } | null = null;
+	private held: { clip: SymbolInstance; node: UiControl; part?: Part } | null = null;
 	private canvas: HTMLCanvasElement | null = null;
 	/** the canvas the wheel is listened on */
 	private wheelOn: HTMLCanvasElement | null = null;
@@ -128,6 +192,8 @@ export default class Ui extends Behaviour {
 		this.root.on("escape", () => void this.clip.emitEvent("escape"));
 		globalThis.addEventListener?.("keydown", this.keepFocus);
 		(this.clip as SymbolInstance & { ui?: Ui }).ui = this;
+		// at once, so a script bound after this one reads values (valueOf) in its own onCreate
+		this.sync();
 		this.clip.emitEvent("uiReady", this);
 	}
 
@@ -151,17 +217,24 @@ export default class Ui extends Behaviour {
 		for (const [clip, b] of this.bound) this.feed(clip, b);
 		this.sync();
 		for (const [clip, b] of this.bound) {
-			if (b.node instanceof UiDropdown) {
+			if (b.floating) {
 				b.rows?.follow(stage);
-				if (b.rows) b.rows.box.visible = b.shown && b.node.open;
+				if (b.rows) b.rows.box.visible = b.shown && b.floating();
 			} else b.rows?.follow(clip);
-			b.tick?.();
+			b.tick?.(dt);
 		}
 		input.menuOpen = !this.root.wantsGameInput;
 		this.root.update(input.ui, dt);
 		const top = this.root.top;
 		this.mute(top && top !== this.stage && !top.gameInput ? ([...this.bound].find(([, b]) => b.node === top)?.[0] ?? null) : null);
-		for (const [clip, b] of this.bound) b.overlay?.place(b.shown ? this.pageBox(clip) : null);
+		// an HTML overlay is always in front: one under an open list is hidden while the list is open
+		const lists = [...this.bound.values()].filter((b) => b.shown && b.rows && b.floating?.()).map((b) => (b.rows as Rows).box.getBounds());
+		for (const [clip, b] of this.bound) {
+			if (!b.overlay) continue;
+			const box = boxOf(clip.find("field") ?? clip);
+			const under = !!box && lists.some((l) => box.x < l.x + l.width && l.x < box.x + box.w && box.y < l.y + l.height && l.y < box.y + box.h);
+			b.overlay.place(b.shown && !under ? this.pageBox(clip) : null);
+		}
 	}
 
 	/** Tab turns pages here: the browser must not walk its own focus off the page with it (a page without focus gets no keys) */
@@ -265,19 +338,19 @@ export default class Ui extends Behaviour {
 			case "text": {
 				const node = new UiTextField();
 				node.maxLength = data.maxLength;
+				node.multiline = data.textKind === "multiline";
+				node.suggestions = list(data.options);
 				node.value = data.value;
 				return node;
 			}
-			case "key": {
-				const node = new UiCapture();
-				node.value = String(input.controlwrap.getAllMapping(data.controller)[data.button] ?? "");
-				return node;
-			}
+			case "key":
+				return new UiCapture();
 			case "html":
 				return new UiViewer();
 			case "dropdown": {
 				const node = new UiDropdown();
-				node.options = list(data.options);
+				node.multiple = data.multiple;
+				node.options = grouped(data.options);
 				node.value = data.value;
 				return node;
 			}
@@ -308,6 +381,7 @@ export default class Ui extends Behaviour {
 		const node = this.make(data);
 		const b: Bound = { node, shown: false, offs: [] };
 		this.bound.set(clip, b);
+		nodes.set(clip, node);
 		node.name = clip.label;
 		node.disabled = data.disabled;
 		node.rect = () => boxOf(clip);
@@ -320,7 +394,7 @@ export default class Ui extends Behaviour {
 				})
 			);
 		const state = () => {
-			set("disabled", node.disabled);
+			set("disabled", !node.enabled);
 			if (node instanceof UiScope) set("active", node.active);
 			if (node instanceof UiPager) set("index", node.index);
 			if (!(node instanceof UiControl)) return;
@@ -333,6 +407,7 @@ export default class Ui extends Behaviour {
 			} else if (node instanceof UiSelector) {
 				set("current", node.value);
 				set("index", node.index);
+				set("count", node.options.length);
 			} else if (node instanceof UiHoldButton) set("progress", node.progress);
 			else if (node instanceof UiTextField) {
 				set("current", node.value);
@@ -341,8 +416,9 @@ export default class Ui extends Behaviour {
 				set("current", node.value);
 				set("listening", node.listening);
 			} else if (node instanceof UiDropdown) {
-				set("current", node.value);
+				set("current", node.value || (node.multiple ? data.placeholder : ""));
 				set("index", node.index);
+				set("count", node.chosenIndexes.length);
 				set("open", node.open);
 			} else if (node instanceof UiViewer) {
 				set("ratio", node.ratio);
@@ -370,7 +446,7 @@ export default class Ui extends Behaviour {
 			const down = (e: FederatedPointerEvent) => {
 				this.canvas = (e.nativeEvent?.target as HTMLCanvasElement | null) ?? this.canvas;
 				if (!this.root.pointerDown(node)) return;
-				this.held = { clip, node };
+				this.held = { clip, node, part: partOf(e.target as Container | null, clip, b.rows) };
 				this.drag(e);
 			};
 			const up = () => this.release(node);
@@ -396,13 +472,19 @@ export default class Ui extends Behaviour {
 			if (template) b.rows = new Rows(template, { layout: data.layout, columns: data.columns, gap: data.gap });
 		}
 		if (node instanceof UiDropdown) this.dropdown(clip, node, b, data);
+		if (node instanceof UiSelector) this.selector(clip, node, b, data);
+		if (node instanceof UiTextField) this.suggestions(clip, node, b, data);
 		if (data.role === "scroll" && node instanceof UiGroup) this.scroller(clip, node, b);
 		if (node instanceof UiTextField) {
 			const host = this.canvasNow()?.parentElement;
-			if (host) b.overlay = new TextBox(node, host, `#${data.textColor}`);
+			if (host) b.overlay = new TextBox(node, host, { color: `#${data.textColor}`, kind: data.textKind, placeholder: data.placeholder });
 		}
 		if (node instanceof UiCapture) {
 			const cw = input.controlwrap;
+			// read every frame: the game sets its players up after this binds, and may change keys itself
+			b.tick = () => {
+				if (!node.listening) node.value = String(cw.getAllMapping(data.controller)?.[data.button] ?? "");
+			};
 			b.offs.push(
 				node.on("listen", () => {
 					cw.listenKeyFromControllerIndex(data.controller).then(
@@ -421,15 +503,21 @@ export default class Ui extends Behaviour {
 		return b;
 	}
 
-	/** the entries `setItems` gave a list or a drop-down, once per call */
+	/** what a script asked for before the UI saw the clip; the entries `setItems` gave, once per call */
 	private feed(clip: SymbolInstance, b: Bound): void {
+		const w = wanted.get(clip);
+		if (w) {
+			wanted.delete(clip);
+			if (w.disabled !== undefined) b.node.disabled = w.disabled;
+			if ("value" in w) setValue(clip, w.value);
+		}
 		const g = given.get(clip);
 		if (!g || g.at === b.itemsAt) return;
 		b.itemsAt = g.at;
-		if (b.node instanceof UiDropdown) {
-			b.node.options = g.items.map(itemLabel);
-			return;
-		}
+		const node = b.node;
+		if (node instanceof UiDropdown) return void (node.options = g.items.map(optionOf));
+		if (node instanceof UiSelector) return void (node.options = g.items.map(itemLabel));
+		if (node instanceof UiTextField) return void (node.suggestions = g.items.map(itemLabel));
 		for (const row of b.rows?.set(g.items) ?? []) {
 			const rb = this.bound.get(row);
 			if (rb) this.unbind(row, rb);
@@ -440,25 +528,127 @@ export default class Ui extends Behaviour {
 	/**
 	 * A drop-down's open list: a row per option, made from its "option"
 	 * instance (Inputs `label`, `focus` = the one the cursor is on, `on` =
-	 * the chosen one), drawn above everything while open.
+	 * chosen), and a row per group from its "heading" instance (Input
+	 * `label`), drawn above everything while open.
 	 */
 	private dropdown(clip: SymbolInstance, node: UiDropdown, b: Bound, data: UiData): void {
 		const template = clip.find("option");
 		if (!template) return;
-		const rows = (b.rows = new Rows(template, { layout: "column", columns: 1, gap: data.gap }));
+		const heading = clip.find("heading");
+		const rows = (b.rows = new Rows(template, { layout: "column", columns: 1, gap: data.gap }, heading));
+		b.floating = () => node.open;
 		this.floating.add(rows.box);
+		/** per row: the option it is (-1 = a heading) */
+		let options: number[] = [];
+		const optionAt = (row: SymbolInstance) => options[rows.clips().indexOf(row)] ?? -1;
 		const wired = new WeakSet<SymbolInstance>();
+		const show = () => {
+			const items: Item[] = [];
+			options = [];
+			let group = "";
+			node.options.forEach((label, i) => {
+				const under = node.groups[i];
+				if (heading && under && under !== group) {
+					items.push({ id: `#${under}`, label: under, heading: true });
+					options.push(-1);
+				}
+				group = under;
+				items.push(label);
+				options.push(i);
+			});
+			for (const row of rows.set(items)) rows.drop(row);
+			rows.clips().forEach((row, r) => {
+				const i = options[r];
+				if (i < 0) return;
+				row.inputs.set("focus", i === node.highlight);
+				row.inputs.set("on", node.chosen(i));
+				if (wired.has(row)) return;
+				wired.add(row);
+				row.eventMode = "static";
+				row.cursor = "pointer";
+				row.on("pointerover", () => node.point(optionAt(row)));
+				row.on("pointertap", () => node.choose(optionAt(row)));
+			});
+		};
+		b.offs.push(node.on("state", show), () => void this.floating.delete(rows.box));
+		show();
+	}
+
+	/**
+	 * A selector's options as rows, made from its "option" instance (Inputs
+	 * `label`, `on` = the chosen one, `focus` = chosen while the selector
+	 * has the cursor): side by side (Show: all), or sliding so the chosen
+	 * one is where "option" is, the others `offset` places away (Show: peek;
+	 * the symbol fades them by it). Its "left" / "right" instances and the
+	 * rows take clicks.
+	 */
+	private selector(clip: SymbolInstance, node: UiSelector, b: Bound, data: UiData): void {
+		for (const name of ["left", "right"]) {
+			const arrow = clip.find(name);
+			if (arrow) arrow.eventMode = "static";
+		}
+		const template = clip.find("option");
+		if (!template) return;
+		if (data.show === "one") return void (template.visible = false);
+		const rows = (b.rows = new Rows(template, { layout: "row", columns: 1, gap: data.gap }));
 		const show = () => {
 			for (const row of rows.set(node.options)) rows.drop(row);
 			rows.clips().forEach((row, i) => {
-				row.inputs.set("focus", i === node.highlight);
 				row.inputs.set("on", i === node.index);
+				row.inputs.set("focus", node.focused && i === node.index);
+				row.inputs.set("disabled", !node.enabled);
+				row.eventMode = "static";
+			});
+		};
+		b.offs.push(node.on("state", show));
+		show();
+		if (data.show !== "peek") return;
+		let at = node.index;
+		const offsets = new WeakMap<SymbolInstance, number>();
+		/** the shorter way round from `from` to `to` on a loop of `n`: -n/2 .. n/2 */
+		const around = (to: number, from: number, n: number) => {
+			const d = to - from;
+			return d - Math.round(d / n) * n;
+		};
+		b.tick = (dt) => {
+			const n = node.options.length;
+			if (!n) return;
+			const d = around(node.index, at, n);
+			at = Math.abs(d) < 0.002 ? node.index : at + d * (1 - Math.exp(-dt / 70));
+			rows.clips().forEach((row, i) => {
+				const offset = around(i, at, n);
+				rows.slide(row, offset);
+				row.visible = Math.abs(offset) < 1.6;
+				if (Math.abs((offsets.get(row) ?? Infinity) - offset) < 1e-4) return;
+				offsets.set(row, offset);
+				row.inputs.set("offset", offset);
+			});
+		};
+	}
+
+	/**
+	 * A text's suggestions while it is typed: a row per match, made from
+	 * its "option" instance (Inputs `label`, `focus` = the one the cursor
+	 * is on), drawn above everything. A press on one takes it.
+	 */
+	private suggestions(clip: SymbolInstance, node: UiTextField, b: Bound, data: UiData): void {
+		const template = clip.find("option");
+		if (!template) return;
+		const rows = (b.rows = new Rows(template, { layout: "column", columns: 1, gap: data.gap }));
+		b.floating = () => node.editing && node.matches.length > 0;
+		this.floating.add(rows.box);
+		const wired = new WeakSet<SymbolInstance>();
+		const show = () => {
+			for (const row of rows.set(node.matches)) rows.drop(row);
+			rows.clips().forEach((row, i) => {
+				row.inputs.set("focus", i === node.highlight);
 				if (wired.has(row)) return;
 				wired.add(row);
 				row.eventMode = "static";
 				row.cursor = "pointer";
 				row.on("pointerover", () => node.point(rows.clips().indexOf(row)));
-				row.on("pointertap", () => node.choose(rows.clips().indexOf(row)));
+				// on the press, not the click: the press takes the browser's focus off the text, which ends the typing
+				row.on("pointerdown", () => node.take(rows.clips().indexOf(row)));
 			});
 		};
 		b.offs.push(node.on("state", show), () => void this.floating.delete(rows.box));
@@ -553,8 +743,9 @@ export default class Ui extends Behaviour {
 	}
 
 	private release(over: UiControl | null): void {
+		const part = this.held?.part;
 		this.held = null;
-		this.root.pointerUp(over);
+		this.root.pointerUp(over, part);
 	}
 
 	private readonly drag = (e: FederatedPointerEvent): void => {
@@ -617,12 +808,13 @@ export default class Ui extends Behaviour {
 		else best?.node.scrollBy(e.deltaX, e.deltaY, true);
 	};
 
-	/** a clip's box on the page, in CSS px of the canvas's parent */
-	private pageBox(clip: SymbolInstance): { x: number; y: number; w: number; h: number } | null {
+	/** a clip's box on the page, in CSS px of the canvas's parent; `k` = CSS px per unit of the clip */
+	private pageBox(clip: SymbolInstance): PageBox | null {
 		const canvas = this.canvasNow();
 		const box = shown(clip, this.topOf(clip)) ? boxOf(clip.find("field") ?? clip) : null;
 		if (!canvas || !box || !canvas.width) return null;
 		const k = cssScale(canvas);
-		return { x: canvas.offsetLeft + box.x * k, y: canvas.offsetTop + box.y * k, w: box.w * k, h: box.h * k };
+		const m = clip.worldTransform;
+		return { x: canvas.offsetLeft + box.x * k, y: canvas.offsetTop + box.y * k, w: box.w * k, h: box.h * k, k: k * Math.hypot(m.a, m.b) };
 	}
 }

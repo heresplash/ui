@@ -1,7 +1,7 @@
 {
 	"id": "ui",
 	"name": "UI",
-	"version": "0.3.0",
+	"version": "0.4.0",
 	"description": "Buttons, toggles, sliders, text fields, menus and panels that a keyboard, a gamepad or the pointer can drive. A symbol that uses it is a control; what the cursor does to it arrives as the symbol's Inputs.",
 	"fields": [
 		{
@@ -47,14 +47,33 @@
 			"type": "boolean",
 			"default": false,
 			"label": "Disabled",
-			"hint": "Shown, but the cursor skips it"
+			"hint": "Shown, but the cursor skips it (a group: everything inside it)"
 		},
 		{
 			"key": "options",
 			"type": "string",
 			"default": "",
 			"label": "Options",
-			"hint": "selector / dropdown: the choices, separated by commas (a script may give them instead: setItems)"
+			"hint": "selector / dropdown: the choices, separated by commas — a dropdown's groups: \"Melee: Sword, Axe; Magic: Fire, Ice\"; text: the suggestions offered while it is typed (a script may give them instead: setItems)"
+		},
+		{
+			"key": "multiple",
+			"type": "boolean",
+			"default": false,
+			"label": "Multiple",
+			"hint": "dropdown: any number of options can be chosen (confirm switches one and the list stays open)"
+		},
+		{
+			"key": "show",
+			"type": "string",
+			"options": [
+				"one",
+				"all",
+				"peek"
+			],
+			"default": "one",
+			"label": "Show",
+			"hint": "selector: one = only the chosen option; all = every option side by side (2–5), the chosen one marked; peek = the chosen one in the middle, the ones before and after faint at the sides. all / peek make a row per option from its \"option\" instance"
 		},
 		{
 			"key": "min",
@@ -85,6 +104,25 @@
 			"min": 0.05,
 			"label": "Hold seconds",
 			"hint": "hold: how long confirm is held before it fires"
+		},
+		{
+			"key": "textKind",
+			"type": "string",
+			"options": [
+				"line",
+				"password",
+				"multiline"
+			],
+			"default": "line",
+			"label": "Text kind",
+			"hint": "text: one line, a password (shown as dots), or several lines (Enter = a new line; Ctrl+Enter, Tab or Esc = done, keeping the text)"
+		},
+		{
+			"key": "placeholder",
+			"type": "string",
+			"default": "",
+			"label": "Placeholder",
+			"hint": "text: shown faint while it is empty; dropdown (multiple): shown while nothing is chosen"
 		},
 		{
 			"key": "maxLength",

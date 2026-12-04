@@ -177,6 +177,8 @@ describe("controls", () => {
 		const { root, scope } = screen("row");
 		scope.pick = "one";
 		const [a, b] = [scope.add(new UiToggle()), scope.add(new UiToggle())];
+		a.name = "a";
+		b.name = "b";
 		const picks: unknown[] = [];
 		scope.on("change", (i) => picks.push(i));
 		root.update(tap("confirm"));
@@ -186,8 +188,42 @@ describe("controls", () => {
 		root.update(tap("right"));
 		root.update(tap("confirm"));
 		expect([a.checked, b.checked]).toEqual([false, true]);
-		expect(picks).toEqual([0, 1]);
-		expect(scope.picked).toBe(1);
+		expect(picks).toEqual(["a", "b"]);
+		expect([scope.picked, scope.value]).toEqual([1, "b"]);
+	});
+
+	it("gives a group's value, and switches off everything inside a disabled group", () => {
+		const { root, scope } = screen("column");
+		const group = scope.add(new UiGroup());
+		const boxes = ["easy", "normal", "hard"].map((name) => {
+			const t = group.add(new UiToggle());
+			t.name = name;
+			return t;
+		});
+		const after = scope.add(button("after"));
+		const heard: unknown[] = [];
+		group.on("change", (v) => heard.push(v));
+		boxes[0].set(true);
+		boxes[2].set(true);
+		expect(group.value).toEqual(["easy", "hard"]);
+		group.pick = "one";
+		group.value = "normal";
+		expect(group.value).toBe("normal");
+		expect(boxes.map((t) => t.checked)).toEqual([false, true, false]);
+		expect(heard).toEqual([["easy"], ["easy", "hard"], "normal"]);
+		const states: boolean[] = [];
+		boxes[1].on("state", () => states.push(boxes[1].enabled));
+		group.disabled = true;
+		expect(states).toEqual([false]);
+		expect(at(root)).toBe("after");
+		root.update(tap("up"));
+		expect(at(root)).toBe("after");
+		expect(root.pointerDown(boxes[0])).toBe(false);
+		expect(unreachable(root)).toEqual([]);
+		group.disabled = false;
+		root.update(tap("up"));
+		expect(at(root)).toBe("normal");
+		expect(after.enabled).toBe(true);
 	});
 
 	it("keeps left and right for a slider and a selector", () => {
@@ -230,6 +266,86 @@ describe("controls", () => {
 		drop.activate();
 		root.pointerDown(null);
 		expect(drop.open).toBe(false);
+	});
+
+	it("chooses several options of a multiple drop-down, and skips past its headings", () => {
+		const { root, scope } = screen("column");
+		const drop = scope.add(new UiDropdown());
+		drop.multiple = true;
+		drop.options = [
+			{ label: "Fire", group: "Magic" },
+			{ label: "Ice", group: "Magic" },
+			{ label: "Sword", group: "Melee" },
+		];
+		drop.value = "Ice, Nope";
+		expect([drop.values, drop.groups]).toEqual([["Ice"], ["Magic", "Magic", "Melee"]]);
+		const heard: unknown[] = [];
+		drop.on("change", (v) => heard.push(v));
+		root.update(tap("confirm"));
+		expect([drop.open, drop.highlight]).toEqual([true, 1]);
+		root.update(tap("down"));
+		root.update(tap("confirm"));
+		root.update(tap("up"));
+		root.update(tap("confirm"));
+		expect(drop.open).toBe(true);
+		expect([drop.values, drop.value]).toEqual([["Sword"], "Sword"]);
+		root.update(tap("cancel"));
+		expect([drop.open, drop.values]).toEqual([false, ["Sword"]]);
+		expect(heard).toEqual([["Ice", "Sword"], ["Sword"]]);
+		drop.options = ["Sword", "Bow"];
+		expect([drop.values, drop.index, drop.chosen(0)]).toEqual([["Sword"], 0, true]);
+	});
+
+	it("turns a selector by its arrows and its options when clicked", () => {
+		const { root, scope } = screen("row");
+		const selector = scope.add(new UiSelector());
+		selector.options = ["a", "b", "c"];
+		root.pointerDown(selector);
+		root.pointerUp(selector, "left");
+		expect(selector.value).toBe("c");
+		root.pointerDown(selector);
+		root.pointerUp(selector, 1);
+		expect(selector.value).toBe("b");
+		root.pointerDown(selector);
+		root.pointerUp(selector);
+		expect(selector.value).toBe("c");
+	});
+
+	it("offers suggestions while typing; up / down walk them, confirm takes one", () => {
+		const { root, scope } = screen("column");
+		const field = scope.add(new UiTextField());
+		field.suggestions = ["Japan", "Taiwan", "Thailand", "Netherlands"];
+		expect(field.matches).toEqual([]);
+		root.update(tap("confirm"));
+		expect(field.matches.length).toBe(4);
+		field.type("tha");
+		expect(field.matches).toEqual(["Thailand"]);
+		field.type("an");
+		expect(field.matches).toEqual(["Japan", "Taiwan", "Thailand", "Netherlands"]);
+		field.type("lan");
+		expect(field.matches).toEqual(["Thailand", "Netherlands"]);
+		root.update(tap("down"));
+		root.update(tap("down"));
+		root.update(tap("down"));
+		expect(field.highlight).toBe(1);
+		root.update(tap("up"));
+		root.update(tap("confirm"));
+		expect([field.editing, field.value]).toEqual([false, "Thailand"]);
+		field.edit();
+		field.type("taiwan");
+		expect(field.matches).toEqual([]);
+		root.update(tap("confirm"));
+		expect([field.editing, field.value]).toEqual([false, "taiwan"]);
+	});
+
+	it("keeps a multi-line text on cancel", () => {
+		const { root, scope } = screen("column");
+		const field = scope.add(new UiTextField());
+		field.multiline = true;
+		root.update(tap("confirm"));
+		field.type("line 1\nline 2");
+		root.update(tap("cancel"));
+		expect([field.editing, field.value]).toEqual([false, "line 1\nline 2"]);
 	});
 
 	it("types into a text field only between confirm and commit / cancel", () => {

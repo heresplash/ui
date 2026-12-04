@@ -16,16 +16,25 @@ export interface RowLayout {
 
 const made = new WeakMap<SymbolInstance, Item>();
 
+interface Box {
+	x: number;
+	y: number;
+	w: number;
+	h: number;
+}
+
 /** the entry a row made from data shows (undefined = not such a row) */
 export function itemOf(clip: SymbolInstance): Item | undefined {
 	return made.get(clip);
 }
 
 /**
- * Rows made from one template instance, one per entry: the template stays
- * hidden, each row is a new instance of its symbol at the template's place
- * plus its index × the template's size. Rows are kept by `itemKey`, so a
- * list that is set again keeps the row objects of the entries it still has.
+ * Rows made from a template instance, one per entry: the template stays
+ * hidden, each row is a new instance of its symbol at the template's
+ * place, the rows before it (plus `gap`) further along. An entry with
+ * `heading: true` is made from the `heading` template when there is one (a
+ * title over the entries after it). Rows are kept by `itemKey`, so a list
+ * that is set again keeps the row objects of the entries it still has.
  *
  * They live in `box`, a plain container (a clip's own layers drop objects
  * they did not place, and a clip whose parent is not a clip ticks by
@@ -34,17 +43,21 @@ export function itemOf(clip: SymbolInstance): Item | undefined {
 export class Rows {
 	readonly box = new Container();
 	private rows = new Map<string, SymbolInstance>();
-	/** the template's size in its layer, measured while it was still shown */
-	private readonly size: { w: number; h: number };
+	/** each template's box in its layer (from its origin), measured while it was still shown */
+	private readonly sizes = new Map<SymbolInstance, Box>();
 
 	constructor(
 		readonly template: SymbolInstance,
-		private readonly place: RowLayout
+		private readonly place: RowLayout,
+		readonly heading: SymbolInstance | null = null
 	) {
 		this.box.label = "ui-rows";
-		const b = template.getLocalBounds();
-		this.size = { w: b.width * Math.abs(template.scale.x), h: b.height * Math.abs(template.scale.y) };
-		template.visible = false;
+		for (const t of heading ? [template, heading] : [template]) {
+			const b = t.getLocalBounds();
+			const [sx, sy] = [Math.abs(t.scale.x), Math.abs(t.scale.y)];
+			this.sizes.set(t, { x: b.x * sx, y: b.y * sy, w: b.width * sx, h: b.height * sy });
+			t.visible = false;
+		}
 	}
 
 	/** in entry order */
@@ -56,31 +69,49 @@ export class Rows {
 	set(items: readonly Item[]): SymbolInstance[] {
 		const before = this.rows;
 		const now = new Map<string, SymbolInstance>();
-		const t = this.template;
-		const w = this.size.w + this.place.gap;
-		const h = this.size.h + this.place.gap;
-		t.updateLocalTransform();
-		const cols = this.place.layout === "grid" ? Math.max(1, this.place.columns) : this.place.layout === "row" ? Infinity : 1;
+		const { layout, columns, gap } = this.place;
+		const cell = this.sizes.get(this.template) as Box;
+		const cols = layout === "grid" ? Math.max(1, columns) : layout === "row" ? Infinity : 1;
+		let along = 0;
 		items.forEach((item, i) => {
+			const t = this.heading && typeof item !== "string" && item.heading === true ? this.heading : this.template;
 			let key = itemKey(item, i);
 			while (now.has(key)) key += "'";
 			let row = before.get(key);
+			if (row?.symbolName !== t.symbolName) row = undefined;
 			if (!row) {
 				row = t.asset.create(t.symbolName);
-				row.label = `${t.label}:${key}`;
+				row.label = `${this.template.label}:${key}`;
 				this.box.addChild(row);
 			}
 			now.set(key, row);
 			made.set(row, item);
-			row.setFromMatrix(t.localTransform);
-			row.x += (i % cols) * w;
-			row.y += Math.floor(i / cols) * h;
+			const size = this.sizes.get(t) as Box;
+			// rows of another height (a heading) line up by their edge, not their origin
+			if (layout === "grid") this.put(row, (i % cols) * (cell.w + gap), Math.floor(i / cols) * (cell.h + gap));
+			else if (layout === "row") this.put(row, along + cell.x - size.x, 0);
+			else this.put(row, 0, along + cell.y - size.y);
+			along += (layout === "row" ? size.w : size.h) + gap;
 			if (typeof item === "string") row.inputs.set("label", item);
 			else for (const [name, value] of Object.entries(item)) if (name !== "id") row.inputs.set(name, value);
 		});
-		const gone = [...before].filter(([key, row]) => now.get(key) !== row).map(([, row]) => row);
+		const kept = new Set(now.values());
 		this.rows = now;
-		return gone;
+		return [...before.values()].filter((row) => !kept.has(row));
+	}
+
+	/** a row where the template is, moved `dx`, `dy` in the template's layer */
+	put(row: SymbolInstance, dx: number, dy: number): void {
+		this.template.updateLocalTransform();
+		row.setFromMatrix(this.template.localTransform);
+		row.x += dx;
+		row.y += dy;
+	}
+
+	/** a row of a "row" layout `offset` places from the template (fractions slide between) */
+	slide(row: SymbolInstance, offset: number): void {
+		const cell = this.sizes.get(this.template) as Box;
+		this.put(row, offset * (cell.w + this.place.gap), 0);
 	}
 
 	drop(row: SymbolInstance): void {

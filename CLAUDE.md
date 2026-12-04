@@ -34,9 +34,10 @@ learnt from the owner's `domgameui` (read, not imported) and rewritten.
   bundled from `../../hocti_projects/domgameonline/libs/controlwrap`
   (`CONTROLWRAP=<repo>` to change) because npm only has 1.3.3.
 - **The contract with a symbol is its Inputs**, nothing else: `focus`,
-  `down`, `disabled`, `on`, `ratio`, `current`, `index`, `progress`,
-  `editing`, `listening`, `active`, `open`, `scrollable`, `label` (+ any
-  field of a data entry); triggers `click`, `changed`.
+  `down`, `disabled` (also when a group it is in is), `on`, `ratio`,
+  `current`, `index`, `count`, `offset` (a peek selector's rows),
+  `progress`, `editing`, `listening`, `active`, `open`, `scrollable`,
+  `label` (+ any field of a data entry); triggers `click`, `changed`.
   An Input a symbol does not have is skipped. Never name one `value`: in a
   bind that word means "what the timeline says".
 - **A scope is open while its clip is visible**; hidden clips keep their
@@ -53,6 +54,27 @@ learnt from the owner's `domgameui` (read, not imported) and rewritten.
   **html** = `UiViewer` + `htmlView.ts` (markup or an iframe, overlaid,
   never interactive). Tab is `preventDefault`ed: the browser walking its
   focus off the page would stop every key.
+- Scripts read / write any control or group by its clip: `valueOf`,
+  `setValue`, `setDisabled`, `setItems` (module functions; a write before
+  the UI saw the clip waits in a WeakMap, `feed` applies it). The entry
+  script binds every shown clip in its own `onCreate`, so scene scripts
+  bound after it (enabling the plugin puts it first) read values at once.
+  A group's `value` = the names of its toggles that are on (pick one: the
+  one name); its clip hears `change` with it. A disabled group switches
+  off everything inside (`UiNode.enabled` walks up); entering a pick-one
+  group lands on the one that is on.
+- Forms: **text** `textKind` line / password / multiline (`textarea`;
+  cancel keeps the text), `placeholder`, suggestions = `options` or
+  `setItems`, shown while typing as floating rows from its `option`
+  instance (taken on pointer DOWN: the press blurs the text box).
+  **dropdown** `multiple` (confirm switches, stays open), groups in
+  `options` (`"Melee: a, b; Magic: c"`) shown from its `heading`
+  instance. **selector** `show` one / all / peek: all / peek make rows
+  from its `option` instance (`Rows.slide` places peek rows each frame);
+  a press on its `left` / `right` instance or a row is a `Part` passed to
+  `activate`. An HTML overlay under an open floating list is hidden while
+  the list is open. Row templates sit on eye-hidden layers in the kit
+  (out of sight while editing, still exported).
 - Data (`rows.ts`): **list** = rows made from its `item` instance, one per
   entry of `setItems(clip, entries)` (module function, read once per call),
   kept by `itemKey` (`id`, or the text) so the cursor survives new data;
@@ -74,9 +96,9 @@ learnt from the owner's `domgameui` (read, not imported) and rewritten.
   is re-seated in reading order whenever the screen changes, so the first
   selection does not depend on which clip was found first.
 - Demos = the proof: `../demos/ui-controls`, `ui-menus`, `ui-pong`,
-  `ui-tabs`, `ui-lists` (`cd ../demos/_tools && node ../ui-<x>/build.mjs`; each plays
+  `ui-tabs`, `ui-lists`, `ui-forms` (`cd ../demos/_tools && node ../ui-<x>/build.mjs`; each plays
   the preview with the keyboard and asserts). After a change in `src/pixi`
-  or `templates`: build, then rebuild the five.
+  or `templates`: build, then rebuild the six.
 - Not built yet: drawing the text box /
   HTML view INTO the canvas (HTML-in-canvas: still an origin trial; today
   both are overlays, always in front, sized in CSS px), fields shown only

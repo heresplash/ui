@@ -81,11 +81,22 @@ export abstract class UiNode {
 	get disabled(): boolean {
 		return this.off;
 	}
+	/** a disabled group switches off everything inside it */
 	set disabled(off: boolean) {
 		if (this.off === off) return;
 		this.off = off;
-		this.emit("state");
+		const tell = (node: UiNode): void => {
+			node.emit("state");
+			if (node instanceof UiGroup) for (const child of node.children) tell(child);
+		};
+		tell(this);
 		this.scope?.host?.treeChanged();
+	}
+
+	/** not disabled, and no group it is in is */
+	get enabled(): boolean {
+		for (let node: UiNode | null = this; node; node = node.parent) if (node.off) return false;
+		return true;
 	}
 
 	get scope(): UiScope | null {
@@ -147,7 +158,7 @@ export class UiControl extends UiNode {
 	}
 
 	focusable(): boolean {
-		return !this.disabled;
+		return this.enabled;
 	}
 
 	enter(): UiControl | null {
@@ -160,8 +171,8 @@ export class UiControl extends UiNode {
 		return false;
 	}
 
-	/** a pointer click */
-	activate(): void {}
+	/** a pointer click; `part` = what of it was hit: "left" / "right" (a selector's arrows), or the index of a row made from its options */
+	activate(_part?: Part): void {}
 
 	/** called by the root only */
 	setFocused(on: boolean): void {
@@ -180,6 +191,8 @@ export class UiControl extends UiNode {
 }
 
 export type Layout = "column" | "row" | "grid" | "free";
+
+export type Part = "left" | "right" | number;
 
 /** A view onto content larger than itself. */
 export class UiScroll {
@@ -235,12 +248,23 @@ export class UiGroup extends UiNode {
 	}
 
 	focusable(): boolean {
-		return !this.disabled && this.shown().some((child) => child.focusable());
+		return this.enabled && this.shown().some((child) => child.focusable());
 	}
 
 	/** the checked toggle, as an index of `children` (-1 = none) */
 	get picked(): number {
 		return this.children.findIndex((child) => child instanceof UiToggle && child.checked);
+	}
+
+	/** the names of the toggles inside that are on; a pick-one group: the one name ("" = none) */
+	get value(): string | string[] {
+		const on = this.children.filter((child) => child instanceof UiToggle && child.checked).map((child) => child.name);
+		return this.pick === "one" ? (on[0] ?? "") : on;
+	}
+	/** switches on the toggles named (one name, or several) and off the others */
+	set value(value: string | readonly string[]) {
+		const names = typeof value === "string" ? [value] : value;
+		for (const child of this.children) if (child instanceof UiToggle && !(this.pick === "one" && !names.includes(child.name))) child.set(names.includes(child.name));
 	}
 
 	/** input a control inside did not use; `from` = the child it came up through */
@@ -302,8 +326,10 @@ export class UiGroup extends UiNode {
 		if (!list.length) return null;
 		const kept = this.pick === "one" ? this.children[this.picked] : this.cursor;
 		const last = kept && list.includes(kept) ? kept : undefined;
+		// into a pick-one group (radio buttons, a tab bar) the cursor lands on the one that is on
 		let pick: UiNode | undefined;
-		if (dir === null) pick = last ?? (this.layout === "free" ? topLeft(list) : undefined);
+		if (this.pick === "one" && last) pick = last;
+		else if (dir === null) pick = last ?? (this.layout === "free" ? topLeft(list) : undefined);
 		else if (this.layout === "free") pick = (from && this.closest(list, from)) ?? last;
 		else if (this.layout === "grid") {
 			const all = this.shown();
@@ -473,15 +499,19 @@ export class UiToggle extends UiControl {
 		this.set(on);
 	}
 
+	/** the group it is in hears "change" with its new `value` (a pick-one group once, with the one now on) */
 	set(on: boolean): void {
 		if (this.isOn === on) return;
-		const group = this.parent?.pick === "one" ? this.parent : null;
+		const group = this.parent;
 		this.isOn = on;
 		this.emit("state");
 		this.emit("change", on);
-		if (!group || !on) return;
-		for (const other of group.children) if (other !== this && other instanceof UiToggle) other.set(false);
-		group.emit("change", group.children.indexOf(this));
+		if (!group) return;
+		if (group.pick === "one") {
+			if (!on) return;
+			for (const other of group.children) if (other !== this && other instanceof UiToggle) other.set(false);
+		}
+		group.emit("change", group.value);
 	}
 
 	override handle(input: UiInput, frame: Frame): boolean {
@@ -500,6 +530,6 @@ export class UiToggle extends UiControl {
 export function linkTabs(bar: UiGroup, tabs: UiTabs | UiPager): void {
 	const toggles = () => bar.children.filter((child): child is UiToggle => child instanceof UiToggle);
 	toggles()[tabs.index]?.set(true);
-	bar.on("change", (index) => tabs.select(toggles().indexOf(bar.children[index as number] as UiToggle)));
+	bar.on("change", () => tabs.select(toggles().indexOf(bar.children[bar.picked] as UiToggle)));
 	tabs.on("change", (index) => toggles()[index as number]?.set(true));
 }

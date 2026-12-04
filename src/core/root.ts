@@ -1,5 +1,5 @@
 import { UiViewer } from "./controls";
-import { type UiControl, type UiGroup, type UiHost, type UiNode, UiScope } from "./node";
+import { type Part, type UiControl, type UiGroup, type UiHost, type UiNode, UiScope } from "./node";
 import { type Dir, direction, tapped, type UiInput } from "./types";
 
 type Listener = (value: unknown) => void;
@@ -182,9 +182,9 @@ export class UiRoot implements UiHost {
 	}
 
 	/** the press ends over `control`; on the control it began on, that is a click */
-	pointerUp(control: UiControl | null): void {
+	pointerUp(control: UiControl | null, part?: Part): void {
 		const began = this.pointerOn;
 		this.pointerOn = null;
-		if (began && began === control && this.cursor === began) began.activate();
+		if (began && began === control && this.cursor === began) began.activate(part);
 	}
 }

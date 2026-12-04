@@ -72,5 +72,5 @@ export function unreachable(root: UiRoot): UiControl[] {
 		});
 	});
 	root.touched = touched;
-	return controls.filter((control) => !control.disabled && !seen.has(control));
+	return controls.filter((control) => control.enabled && !seen.has(control));
 }

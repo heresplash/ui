@@ -11,10 +11,14 @@ export interface UiData {
 	value: string;
 	disabled: boolean;
 	options: string;
+	multiple: boolean;
+	show: "one" | "all" | "peek";
 	min: number;
 	max: number;
 	step: number;
 	seconds: number;
+	placeholder: string;
+	textKind: "line" | "password" | "multiline";
 	maxLength: number;
 	textColor: string;
 	source: string;

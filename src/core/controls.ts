@@ -1,4 +1,4 @@
-import { UiControl } from "./node";
+import { type Part, UiControl } from "./node";
 import { type Dir, direction, type Frame, horizontal, type Size, tapped, type UiInput } from "./types";
 
 /** confirm, or a click, fires "press". */
@@ -142,8 +142,10 @@ export class UiSelector extends UiControl {
 		return true;
 	}
 
-	override activate(): void {
-		this.index = this.at + 1;
+	/** a click: on its left arrow the option before, on an option that one, else the next */
+	override activate(part?: Part): void {
+		if (typeof part === "number") this.index = part;
+		else this.index = this.at + (part === "left" ? -1 : 1);
 	}
 
 	override keeps(dir: Dir): boolean {
@@ -151,40 +153,89 @@ export class UiSelector extends UiControl {
 	}
 }
 
+/** An option of a drop-down; `group` = the heading it is listed under ("" = none). */
+export interface UiOption {
+	label: string;
+	group: string;
+}
+
 /**
- * One of a list that opens. Closed, it claims no direction, so it can sit
- * in a row beside other controls; open, every input is its own.
+ * One of a list that opens — or, `multiple`, any number of it. Closed, it
+ * claims no direction, so it can sit in a row beside other controls;
+ * open, every input is its own: up / down walk the options (headings are
+ * skipped), confirm takes one (multiple: switches it, and the list stays
+ * open), cancel closes.
  */
 export class UiDropdown extends UiControl {
-	private list: readonly string[] = [];
+	multiple = false;
+	private list: readonly UiOption[] = [];
 	private at = 0;
+	private picked = new Set<number>();
 	private isOpen = false;
 	private lit = 0;
 
 	get options(): readonly string[] {
-		return this.list;
+		return this.list.map((option) => option.label);
 	}
-	set options(options: readonly string[]) {
-		const kept = options.indexOf(this.value);
-		this.list = options;
+	/** the chosen stay chosen when the new list still has them */
+	set options(options: readonly (string | UiOption)[]) {
+		const before = this.values;
+		this.list = options.map((option) => (typeof option === "string" ? { label: option, group: "" } : option));
 		this.isOpen = false;
-		if (kept >= 0) this.at = kept;
-		else {
-			this.at = 0;
-			this.emit("change", this.value);
+		const labels = this.options;
+		if (this.multiple) {
+			this.picked = new Set(before.map((label) => labels.indexOf(label)).filter((i) => i >= 0));
+			if (this.picked.size !== before.length) this.emit("change", this.values);
+		} else {
+			const kept = labels.indexOf(before[0] ?? "");
+			this.at = Math.max(0, kept);
+			if (kept < 0) this.emit("change", this.value);
 		}
 		this.emit("state");
 	}
 
-	get index(): number {
-		return this.at;
+	/** the heading each option is under */
+	get groups(): readonly string[] {
+		return this.list.map((option) => option.group);
 	}
+
+	/** the chosen option (multiple: the first chosen, -1 = none) */
+	get index(): number {
+		return this.multiple ? (this.chosenIndexes[0] ?? -1) : this.at;
+	}
+
+	get chosenIndexes(): number[] {
+		return this.multiple ? [...this.picked].sort((a, b) => a - b) : this.list.length ? [this.at] : [];
+	}
+
+	chosen(index: number): boolean {
+		return this.multiple ? this.picked.has(index) : index === this.at;
+	}
+
+	/** the chosen options' labels, in list order */
+	get values(): string[] {
+		return this.chosenIndexes.map((i) => this.list[i].label);
+	}
+	set values(values: readonly string[]) {
+		const labels = this.options;
+		const to = values.map((label) => labels.indexOf(label)).filter((i) => i >= 0);
+		if (!this.multiple) {
+			if (to.length) this.choose(to[0]);
+			return;
+		}
+		const next = new Set(to);
+		if (next.size === this.picked.size && [...next].every((i) => this.picked.has(i))) return;
+		this.picked = next;
+		this.emit("state");
+		this.emit("change", this.values);
+	}
+
+	/** what it shows closed: the chosen label (multiple: the chosen labels, comma separated) */
 	get value(): string {
-		return this.list[this.at] ?? "";
+		return this.multiple ? this.values.join(", ") : (this.list[this.at]?.label ?? "");
 	}
 	set value(value: string) {
-		const at = this.list.indexOf(value);
-		if (at >= 0) this.choose(at);
+		this.values = this.multiple ? value.split(",").map((part) => part.trim()) : [value];
 	}
 
 	get open(): boolean {
@@ -206,7 +257,7 @@ export class UiDropdown extends UiControl {
 	setOpen(open: boolean): void {
 		if (this.isOpen === open || (open && !this.list.length)) return;
 		this.isOpen = open;
-		this.lit = this.at;
+		this.lit = Math.max(0, this.index);
 		this.emit("state");
 		this.emit(open ? "open" : "close");
 	}
@@ -218,9 +269,16 @@ export class UiDropdown extends UiControl {
 		this.emit("state");
 	}
 
-	/** take option `index` and close */
+	/** take option `index` and close; multiple: switch it, and stay open */
 	choose(index: number): void {
 		if (index < 0 || index >= this.list.length) return;
+		if (this.multiple) {
+			if (!this.picked.delete(index)) this.picked.add(index);
+			this.lit = this.isOpen ? index : this.lit;
+			this.emit("state");
+			this.emit("change", this.values);
+			return;
+		}
 		const changed = index !== this.at;
 		this.at = index;
 		if (changed) this.emit("change", this.value);
@@ -236,7 +294,8 @@ export class UiDropdown extends UiControl {
 			return true;
 		}
 		const dir = direction(input);
-		if (dir === "up" || dir === "down") this.point((this.lit + (dir === "down" ? 1 : this.list.length - 1)) % this.list.length);
+		const n = this.list.length;
+		if (dir === "up" || dir === "down") this.point((this.lit + (dir === "down" ? 1 : n - 1)) % n);
 		else if (tapped(input, "confirm")) this.choose(this.lit);
 		else if (tapped(input, "cancel") || tapped(input, "escape")) this.setOpen(false);
 		return true;
@@ -248,17 +307,25 @@ export class UiDropdown extends UiControl {
 }
 
 /**
- * A line of text. The cursor landing on it only selects it; confirm (or a
- * click) starts the typing, and from then until it is committed or
- * cancelled the keyboard belongs to the text. The host owns the real
- * text box: it listens for "edit" / "end" and calls `type`, `commit`,
- * `cancel`.
+ * A text. The cursor landing on it only selects it; confirm (or a click)
+ * starts the typing, and from then until it is committed or cancelled the
+ * keyboard belongs to the text. The host owns the real text box: it
+ * listens for "edit" / "end" and calls `type`, `commit`, `cancel`.
+ *
+ * While it is typed, the `suggestions` that have the text in them are
+ * offered (`matches`, the ones starting with it first): up / down walk
+ * them, confirm takes the one the cursor is on.
  */
 export class UiTextField extends UiControl {
 	maxLength = 64;
+	/** several lines: cancel keeps what was typed (one key must not throw a long text away) */
+	multiline = false;
+	suggestions: readonly string[] = [];
+	maxSuggestions = 6;
 	private text = "";
 	private before = "";
 	private typing = false;
+	private lit = -1;
 
 	get value(): string {
 		return this.text;
@@ -284,7 +351,7 @@ export class UiTextField extends UiControl {
 	}
 
 	edit(): void {
-		if (this.typing || this.disabled) return;
+		if (this.typing || !this.enabled) return;
 		this.typing = true;
 		this.before = this.text;
 		this.emit("state");
@@ -293,7 +360,43 @@ export class UiTextField extends UiControl {
 
 	/** what the host's text box holds now */
 	type(value: string): void {
-		if (this.typing) this.value = value;
+		if (!this.typing) return;
+		const lit = this.lit;
+		this.lit = -1;
+		if (value !== this.text) this.value = value;
+		else if (lit !== -1) this.emit("state");
+	}
+
+	/** the suggestions offered now: only while typing, and none when the text is the one match */
+	get matches(): string[] {
+		if (!this.typing || !this.suggestions.length) return [];
+		const typed = this.text.trim().toLowerCase();
+		const hits = this.suggestions.filter((s) => s.toLowerCase().includes(typed));
+		hits.sort((a, b) => Number(!a.toLowerCase().startsWith(typed)) - Number(!b.toLowerCase().startsWith(typed)));
+		if (hits.length === 1 && hits[0].toLowerCase() === typed) return [];
+		return hits.slice(0, this.maxSuggestions);
+	}
+
+	/** the suggestion the cursor is on (-1 = on the text) */
+	get highlight(): number {
+		return this.lit;
+	}
+
+	/** put the cursor on suggestion `index` (-1 = back on the text) */
+	point(index: number): void {
+		const to = Math.min(this.matches.length - 1, Math.max(-1, index));
+		if (to === this.lit) return;
+		this.lit = to;
+		this.emit("state");
+	}
+
+	/** suggestion `index` becomes the text, and the typing ends */
+	take(index: number): void {
+		const pick = this.matches[index];
+		if (pick === undefined) return;
+		this.lit = -1;
+		this.value = pick;
+		this.commit();
 	}
 
 	commit(): void {
@@ -302,6 +405,7 @@ export class UiTextField extends UiControl {
 	}
 
 	cancel(): void {
+		if (this.multiline) return this.commit();
 		if (!this.end()) return;
 		this.value = this.before;
 		this.emit("cancel", this.text);
@@ -310,6 +414,7 @@ export class UiTextField extends UiControl {
 	private end(): boolean {
 		if (!this.typing) return false;
 		this.typing = false;
+		this.lit = -1;
 		this.emit("state");
 		this.emit("end");
 		return true;
@@ -322,8 +427,12 @@ export class UiTextField extends UiControl {
 			this.edit();
 			return true;
 		}
-		if (tapped(input, "confirm")) this.commit();
-		else if (tapped(input, "cancel") || tapped(input, "escape")) this.cancel();
+		const dir = direction(input);
+		if ((dir === "up" || dir === "down") && this.matches.length) this.point(this.lit + (dir === "down" ? 1 : -1));
+		else if (tapped(input, "confirm")) {
+			if (this.lit >= 0) this.take(this.lit);
+			else this.commit();
+		} else if (tapped(input, "cancel") || tapped(input, "escape")) this.cancel();
 		return true;
 	}
 
@@ -363,7 +472,7 @@ export class UiCapture extends UiControl {
 	}
 
 	listen(): void {
-		if (this.waiting || this.disabled) return;
+		if (this.waiting || !this.enabled) return;
 		this.waiting = true;
 		this.emit("state");
 		this.emit("listen");

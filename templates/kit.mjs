@@ -38,7 +38,7 @@ function textFiles(dir, base = dir, out = {}) {
 }
 
 /** the template symbols by role → the name each has in the Library folder "ui" */
-export const TEMPLATES = { button: "Button", hold: "Hold Button", toggle: "Toggle", tab: "Tab", slider: "Slider", selector: "Selector", dropdown: "Dropdown", text: "Text Field", key: "Key Row", html: "HTML View", list: "List", row: "List Row", scroll: "Scroll View" };
+export const TEMPLATES = { button: "Button", hold: "Hold Button", toggle: "Toggle", radio: "Radio", tab: "Tab", slider: "Slider", selector: "Selector", choices: "Selector Row", peek: "Selector Peek", dropdown: "Dropdown", text: "Text Field", area: "Text Area", key: "Key Row", html: "HTML View", list: "List", row: "List Row", scroll: "Scroll View" };
 
 /**
  * Installs the built plugin (`pnpm build` → dist/plugin) and enables it in
@@ -146,6 +146,10 @@ export function tools(ed) {
 			}
 			await ed.run("timeline.goto", 0);
 			return at;
+		},
+		/** the layer of a placed instance is hidden by the timeline eye: out of sight while editing, still exported (a template the player makes rows from) */
+		async hideInEditor(at) {
+			await ed.run("layer.toggleVisible", at.layerId);
 		},
 		/** a text on a new object layer `name` (so a formula can write it) */
 		async ownText(name, x, y, w, s, style) {
@@ -263,6 +267,32 @@ export async function buildKit(ed) {
 	);
 	await t.ui({ symbolId: toggle }, { role: "toggle" });
 
+	// ---------------------------------------------------------------- Radio (a toggle drawn round: put several in a "pick one" group)
+	const radioWell = await part("Radio well", () => t.shape(roundRect(-17, -17, 34, 34, 17, 10), "#ffffff"));
+	const radioRing = await part("Radio ring", () => t.shape(frame(-17, -17, 34, 34, 17, 4), COLORS.ring));
+	const radioDot = await part("Radio dot", () => t.shape(roundRect(-8, -8, 16, 16, 8, 8), COLORS.fill));
+	const radio = await t.symbol(
+		"Radio",
+		async (id) => {
+			await t.inputs(id, [...STATES, ["on", "switch"], ["label", "text", "Radio"]]);
+			const ring = await t.place(radioRing, 0, 0, "ring");
+			const well = await t.place(radioWell, 0, 0, "well");
+			const dot = await t.place(radioDot, 0, 0, "dot");
+			const label = await t.ownText("label", 30, -13, 220, "Radio");
+			await t.binds([
+				[ring, "alpha", fade("focus")],
+				[well, "tint", `if(disabled, ${COLORS.off}, ${COLORS.well})`],
+				[dot, "alpha", `if(on, if(disabled, 0.4, 1), 0)`],
+				[dot, "scaleX", `smooth(if(on, 1, 0.2), 0.1)`],
+				[dot, "scaleY", `smooth(if(on, 1, 0.2), 0.1)`],
+				[label, "text", "label"],
+				[label, "textColor", `if(disabled, ${COLORS.dim}, ${COLORS.ink})`],
+			]);
+		},
+		FOLDER
+	);
+	await t.ui({ symbolId: radio }, { role: "toggle" });
+
 	// ---------------------------------------------------------------- Slider (the track runs from x 0 to 200)
 	const trackId = await part("Slider track", () => t.shape(roundRect(0, -5, 200, 10, 5), "#ffffff"));
 	const fillId = await part("Slider fill", () => t.shape(roundRect(0, -5, 200, 10, 5), COLORS.fill));
@@ -320,7 +350,105 @@ export async function buildKit(ed) {
 	);
 	await t.ui({ symbolId: selector }, { role: "selector" });
 
-	// ---------------------------------------------------------------- Text field (the text itself is the browser's, laid over "field")
+	// ---------------------------------------------------------------- Selector Row (Show: all — every option side by side, a row per option from "option")
+	const CHOICE = { w: 96, h: 40, gap: 8 };
+	const choiceFace = await part("Choice face", () => t.shape(roundRect(-CHOICE.w / 2, -CHOICE.h / 2, CHOICE.w, CHOICE.h, 8), "#ffffff"));
+	const choiceRing = await part("Choice ring", () => t.shape(frame(-CHOICE.w / 2 + 3, -CHOICE.h / 2 + 3, CHOICE.w - 6, CHOICE.h - 6, 6, 3), COLORS.ring));
+	const choice = await t.symbol(
+		"Selector Choice",
+		async (id) => {
+			await t.inputs(id, [["focus", "switch"], ["on", "switch"], ["disabled", "switch"], ["label", "text", "Option"]]);
+			const body = await t.place(choiceFace, 0, 0, "face");
+			const ring = await t.place(choiceRing, 0, 0, "ring");
+			const label = await t.ownText("label", -CHOICE.w / 2, -11, CHOICE.w, "Option", { size: 16, align: "center" });
+			await t.binds([
+				[body, "tint", `if(on, if(disabled, ${COLORS.off}, ${COLORS.faceOn}), ${COLORS.well})`],
+				[ring, "alpha", fade("focus")],
+				[label, "text", "label"],
+				[label, "textColor", `if(on, ${COLORS.ink}, ${COLORS.dim})`],
+			]);
+		},
+		PARTS
+	);
+	const choices = await t.symbol(
+		"Selector Row",
+		async (id) => {
+			await t.inputs(id, [...STATES, ["count", "number", 3], ["label", "text", ""]]);
+			const left = await t.place(arrowId, -CHOICE.w / 2 - 18, 0, "left");
+			const right = await t.place(arrowId, CHOICE.w / 2 + 18, 0, "right");
+			await t.place(choice, 0, 0, "option");
+			const label = await t.ownText("label", -CHOICE.w / 2, -48, 300, "Label", { size: 16 });
+			await ed.run("element.setTransforms", { [right.key]: [-1, 0, 0, 1, CHOICE.w / 2 + 18, 0] });
+			await t.binds([
+				[right, "x", `(count - 1) * ${CHOICE.w + CHOICE.gap} + ${CHOICE.w / 2 + 18}`],
+				[left, "alpha", `if(disabled, 0.2, if(focus, 1, 0.35))`],
+				[right, "alpha", `if(disabled, 0.2, if(focus, 1, 0.35))`],
+				[label, "text", "label"],
+			]);
+		},
+		FOLDER
+	);
+	await t.ui({ symbolId: choices }, { role: "selector", show: "all", gap: CHOICE.gap });
+
+	// ---------------------------------------------------------------- Selector Peek (Show: peek — the chosen in the middle, the ones beside it faint)
+	const CARD = { w: 150, h: 48, gap: 8 };
+	const cardFace = await part("Peek card", () => t.shape(roundRect(-CARD.w / 2, -CARD.h / 2, CARD.w, CARD.h, 10), "#ffffff"));
+	const cardRing = await part("Peek card ring", () => t.shape(frame(-CARD.w / 2 + 3, -CARD.h / 2 + 3, CARD.w - 6, CARD.h - 6, 8, 3), COLORS.ring));
+	const card = await t.symbol(
+		"Peek Option",
+		async (id) => {
+			await t.inputs(id, [["focus", "switch"], ["on", "switch"], ["disabled", "switch"], ["offset", "number", 0], ["label", "text", "Option"]]);
+			const body = await t.place(cardFace, 0, 0, "face");
+			const ring = await t.place(cardRing, 0, 0, "ring");
+			const label = await t.ownText("label", -CARD.w / 2, -13, CARD.w, "Option", { size: 19, align: "center" });
+			await t.binds([
+				[body, "tint", `if(disabled, ${COLORS.off}, if(on, ${COLORS.faceOn}, ${COLORS.face}))`],
+				[ring, "alpha", fade("focus")],
+				[body, "alpha", "max(0, 1 - abs(offset) * 0.7)"],
+				[label, "alpha", "max(0, 1 - abs(offset) * 0.7)"],
+				[body, "scaleX", "1 - min(1, abs(offset)) * 0.2"],
+				[body, "scaleY", "1 - min(1, abs(offset)) * 0.2"],
+				[label, "text", "label"],
+			]);
+		},
+		PARTS
+	);
+	const peek = await t.symbol(
+		"Selector Peek",
+		async (id) => {
+			await t.inputs(id, [...STATES, ["current", "text", ""], ["label", "text", ""]]);
+			const left = await t.place(arrowId, -CARD.w * 1.5 - 10, 0, "left");
+			const right = await t.place(arrowId, CARD.w * 1.5 + 10, 0, "right");
+			await t.place(card, 0, 0, "option");
+			const label = await t.ownText("label", -CARD.w * 1.5, -52, 300, "Label", { size: 16 });
+			await ed.run("element.setTransforms", { [right.key]: [-1, 0, 0, 1, CARD.w * 1.5 + 10, 0] });
+			await t.binds([
+				[left, "alpha", `if(disabled, 0.2, if(focus, 1, 0.35))`],
+				[right, "alpha", `if(disabled, 0.2, if(focus, 1, 0.35))`],
+				[label, "text", "label"],
+			]);
+		},
+		FOLDER
+	);
+	await t.ui({ symbolId: peek }, { role: "selector", show: "peek", gap: CARD.gap });
+
+	// ---------------------------------------------------------------- an open list's row: a drop-down's options, a text's suggestions
+	const optionFace = await part("Option face", () => t.shape([-110, -18, 110, -18, 110, 18, -110, 18], "#ffffff"));
+	const option = await t.symbol(
+		"Dropdown Option",
+		async (id) => {
+			await t.inputs(id, [["focus", "switch"], ["on", "switch"], ["label", "text", "Option"]]);
+			const body = await t.place(optionFace, 0, 0, "face");
+			const label = await t.ownText("label", -96, -11, 192, "Option", { size: 17, bold: false });
+			await t.binds([
+				[body, "tint", `if(focus, ${COLORS.faceOn}, ${COLORS.well})`],
+				[label, "text", `if(on, "✓ " + label, label)`],
+			]);
+		},
+		FOLDER
+	);
+
+	// ---------------------------------------------------------------- Text field (the text itself is the browser's, laid over "field"; suggestions are rows from "option")
 	const fieldId = await part("Text field box", () => t.shape(roundRect(-110, -22, 220, 44, 8), "#ffffff"));
 	const textField = await t.symbol(
 		"Text Field",
@@ -329,6 +457,7 @@ export async function buildKit(ed) {
 			const ring = await t.place(mid.ringId, 0, 0, "ring");
 			const field = await t.place(fieldId, 0, 0, "field");
 			const label = await t.ownText("label", -110, -48, 220, "Label", { size: 16 });
+			await t.hideInEditor(await t.place(option, 0, 44, "option"));
 			await t.binds([
 				[ring, "alpha", `smooth(if(editing, 1, if(focus, 0.55, 0)), ${GLIDE})`],
 				[field, "tint", `if(disabled, ${COLORS.off}, if(editing, #000000, ${COLORS.well}))`],
@@ -337,7 +466,28 @@ export async function buildKit(ed) {
 		},
 		FOLDER
 	);
-	await t.ui({ symbolId: textField }, { role: "text" });
+	await t.ui({ symbolId: textField }, { role: "text", gap: 0 });
+
+	// ---------------------------------------------------------------- Text Area (Text kind: multiline)
+	const AREA = { w: 320, h: 110 };
+	const areaBox = await part("Text area box", () => t.shape(roundRect(-AREA.w / 2, -AREA.h / 2, AREA.w, AREA.h, 8), "#ffffff"));
+	const areaRing = await part("Text area ring", () => t.shape(frame(-AREA.w / 2 - 3, -AREA.h / 2 - 3, AREA.w + 6, AREA.h + 6, 10, 4), COLORS.ring));
+	const area = await t.symbol(
+		"Text Area",
+		async (id) => {
+			await t.inputs(id, [...STATES, ["editing", "switch"], ["current", "text", ""], ["label", "text", ""]]);
+			const ring = await t.place(areaRing, 0, 0, "ring");
+			const field = await t.place(areaBox, 0, 0, "field");
+			const label = await t.ownText("label", -AREA.w / 2, -AREA.h / 2 - 26, AREA.w, "Label", { size: 16 });
+			await t.binds([
+				[ring, "alpha", `smooth(if(editing, 1, if(focus, 0.55, 0)), ${GLIDE})`],
+				[field, "tint", `if(disabled, ${COLORS.off}, if(editing, #000000, ${COLORS.well}))`],
+				[label, "text", "label"],
+			]);
+		},
+		FOLDER
+	);
+	await t.ui({ symbolId: area }, { role: "text", textKind: "multiline", maxLength: 500 });
 
 	// ---------------------------------------------------------------- Key row (change a control)
 	const key = await t.symbol(
@@ -403,17 +553,14 @@ export async function buildKit(ed) {
 	await t.ui({ symbolId: html }, { role: "html" });
 
 	// ---------------------------------------------------------------- Dropdown (closed: a face; open: a row per option, made from "option")
-	const optionFace = await part("Option face", () => t.shape(roundRect(-110, -18, 220, 36, 6), "#ffffff"));
-	const option = await t.symbol(
-		"Dropdown Option",
+	const heading = await t.symbol(
+		"Dropdown Heading",
 		async (id) => {
-			await t.inputs(id, [["focus", "switch"], ["on", "switch"], ["label", "text", "Option"]]);
-			const body = await t.place(optionFace, 0, 0, "face");
-			const label = await t.ownText("label", -96, -11, 192, "Option", { size: 17, bold: false });
-			await t.binds([
-				[body, "tint", `if(focus, ${COLORS.faceOn}, ${COLORS.well})`],
-				[label, "text", `if(on, "✓ " + label, label)`],
-			]);
+			await t.inputs(id, [["label", "text", "Group"]]);
+			await t.shape([-110, -14, 110, -14, 110, 14, -110, 14], "#0b1020");
+			await ed.run("selection.deselect");
+			const label = await t.ownText("label", -100, -9, 200, "Group", { size: 13, color: COLORS.ring });
+			await t.binds([[label, "text", "label"]]);
 		},
 		FOLDER
 	);
@@ -427,7 +574,8 @@ export async function buildKit(ed) {
 			const arrow = await t.place(arrowDown, 92, 0, "arrow");
 			const value = await t.ownText("current", -96, -12, 170, "Option", { size: 18 });
 			const label = await t.ownText("label", -110, -48, 220, "Label", { size: 16 });
-			await t.place(option, 0, 44, "option");
+			await t.hideInEditor(await t.place(option, 0, 44, "option"));
+			await t.hideInEditor(await t.place(heading, 0, 88, "heading"));
 			await t.binds([
 				[ring, "alpha", fade("focus")],
 				[body, "tint", `if(disabled, ${COLORS.off}, if(open, ${COLORS.faceOn}, ${COLORS.well}))`],
@@ -438,7 +586,7 @@ export async function buildKit(ed) {
 		},
 		FOLDER
 	);
-	await t.ui({ symbolId: dropdown }, { role: "dropdown" });
+	await t.ui({ symbolId: dropdown }, { role: "dropdown", gap: 0 });
 
 	// ---------------------------------------------------------------- List Row + List (a row per entry of setItems, made from "item")
 	const rowFace = await part("Row face", () => t.shape(roundRect(-170, -20, 340, 40, 6), "#ffffff"));
@@ -487,5 +635,5 @@ export async function buildKit(ed) {
 	);
 	await t.ui({ symbolId: scroll }, { role: "scroll", layout: "column" });
 
-	return { button, hold, toggle, tab, slider, selector, dropdown, text: textField, key, html, list, row, scroll };
+	return { button, hold, toggle, radio, tab, slider, selector, choices, peek, dropdown, text: textField, area, key, html, list, row, scroll };
 }

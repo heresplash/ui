@@ -88,9 +88,9 @@ learnt from the owner's `domgameui` (read, not imported) and rewritten.
   pointer through a mask whose own hit test says so, and a clip has none.
   Its box (`node.rect`) is the window, not the content.
 - The pointer: hover / press focus never scroll a view (`setFocus(c,
-  false)`). The wheel is read from the canvas DOM event (`onWheel`, the
-  innermost scroll / html view under it): pixi's wheel event never reached
-  the clips' listeners. Overlays and the wheel convert with `cssScale`
+  false)`). The wheel is `clip.on("wheel")` on
+  each scroll / html view clip, whose `hitArea` is its box (transparent
+  parts scroll too); the innermost stops the event. Overlays convert with `cssScale`
   (pixi's units are CSS px when the canvas is at the screen's ratio).
 - Until the player first presses or points (`UiRoot.touched`), the cursor
   is re-seated in reading order whenever the screen changes, so the first

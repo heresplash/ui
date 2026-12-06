@@ -1,4 +1,4 @@
-import { Container, type EventMode, type FederatedPointerEvent, Graphics, Rectangle } from "pixi.js";
+import { Container, type EventMode, type FederatedPointerEvent, type FederatedWheelEvent, Graphics, Rectangle } from "pixi.js";
 import { Behaviour, type SymbolInstance } from "pixi-heresplash";
 import { linkTabs, type Part, type Rect, type Size, unreachable, UiButton, UiCapture, UiControl, UiDropdown, UiGroup, UiHoldButton, type UiNode, type UiOption, UiPager, UiRoot, UiScope, UiScroll, UiSelector, UiSlider, UiTextField, UiToggle, UiViewer } from "../core";
 import { PLUGIN, type UiData } from "./data";
@@ -177,8 +177,6 @@ export default class Ui extends Behaviour {
 	private readonly floating = new Set<Container>();
 	private held: { clip: SymbolInstance; node: UiControl; part?: Part } | null = null;
 	private canvas: HTMLCanvasElement | null = null;
-	/** the canvas the wheel is listened on */
-	private wheelOn: HTMLCanvasElement | null = null;
 
 	override onCreate(): void {
 		this.stage.layout = "free";
@@ -202,18 +200,11 @@ export default class Ui extends Behaviour {
 		this.mute(null);
 		this.catcher.destroy();
 		globalThis.removeEventListener?.("keydown", this.keepFocus);
-		this.wheelOn?.removeEventListener("wheel", this.onWheel);
 	}
 
 	override onUpdate(dt: number): void {
 		const stage = this.topOf(this.clip);
 		if (this.catcher.parent !== stage) stage.addChildAt(this.catcher, 0);
-		const canvas = this.canvasNow();
-		if (canvas && canvas !== this.wheelOn) {
-			this.wheelOn?.removeEventListener("wheel", this.onWheel);
-			canvas.addEventListener("wheel", this.onWheel, { passive: true });
-			this.wheelOn = canvas;
-		}
 		for (const [clip, b] of this.bound) this.feed(clip, b);
 		this.sync();
 		for (const [clip, b] of this.bound) {
@@ -464,6 +455,12 @@ export default class Ui extends Behaviour {
 			show();
 		}
 		if (node instanceof UiViewer) {
+			const box = boxOf(clip.find("field") ?? clip);
+			if (box) {
+				const a = clip.toLocal({ x: box.x, y: box.y });
+				const c = clip.toLocal({ x: box.x + box.w, y: box.y + box.h });
+				this.wheel(clip, node, b, new Rectangle(a.x, a.y, c.x - a.x, c.y - a.y));
+			}
 			const host = this.canvasNow()?.parentElement;
 			if (host) b.overlay = new HtmlView(node, host, data.source, data.frameHeight, `#${data.textColor}`);
 		}
@@ -668,6 +665,7 @@ export default class Ui extends Behaviour {
 		const box = view.getBounds();
 		const corners = [clip.toLocal({ x: box.x, y: box.y }), clip.toLocal({ x: box.x + box.width, y: box.y + box.height })];
 		const home = { x: content.x, y: content.y };
+		this.wheel(clip, node, b, new Rectangle(corners[0].x, corners[0].y, corners[1].x - corners[0].x, corners[1].y - corners[0].y));
 		// the mask is a plain rectangle the size of "view": pixi's pointer only passes a mask where
 		// the mask's own hit test says so, and a clip has none of its own
 		const mask = new Graphics().rect(corners[0].x, corners[0].y, corners[1].x - corners[0].x, corners[1].y - corners[0].y).fill(0xffffff);
@@ -785,28 +783,24 @@ export default class Ui extends Behaviour {
 	}
 
 	/**
-	 * The wheel over a scroll view or an HTML view moves it (the innermost
-	 * one under the pointer, in the scope on top). Read from the canvas
-	 * itself: pixi's own wheel event does not reach the clips' listeners.
+	 * The wheel over a scroll view or an HTML view moves it. The clip gets a
+	 * rectangular hit area of its box, so its transparent parts scroll too;
+	 * the innermost one stops the event.
 	 */
-	private readonly onWheel = (e: WheelEvent): void => {
-		const canvas = this.canvasNow();
-		if (!canvas) return;
-		const r = canvas.getBoundingClientRect();
-		const k = cssScale(canvas);
-		const x = (e.clientX - r.left) / k;
-		const y = (e.clientY - r.top) / k;
-		let best: { area: number; node: UiGroup | UiViewer } | null = null;
-		for (const b of this.bound.values()) {
-			const node = b.node;
-			if (!b.shown || !(node instanceof UiViewer || (node instanceof UiGroup && node.scroll)) || !this.root.accepts(node)) continue;
-			const box = node.box();
-			if (!box || x < box.x || y < box.y || x > box.x + box.w || y > box.y + box.h) continue;
-			if (!best || box.w * box.h < best.area) best = { area: box.w * box.h, node };
-		}
-		if (best?.node instanceof UiViewer) best.node.scrollBy(e.deltaY);
-		else best?.node.scrollBy(e.deltaX, e.deltaY, true);
-	};
+	private wheel(clip: SymbolInstance, node: UiGroup | UiViewer, b: Bound, area: Rectangle): void {
+		const onWheel = (e: FederatedWheelEvent): void => {
+			if (!b.shown || !this.root.accepts(node)) return;
+			if (node instanceof UiViewer) node.scrollBy(e.deltaY);
+			else node.scrollBy(e.deltaX, e.deltaY, true);
+			e.stopPropagation();
+		};
+		clip.hitArea = area;
+		clip.on("wheel", onWheel);
+		b.offs.push(() => {
+			clip.off("wheel", onWheel);
+			clip.hitArea = null;
+		});
+	}
 
 	/** a clip's box on the page, in CSS px of the canvas's parent; `k` = CSS px per unit of the clip */
 	private pageBox(clip: SymbolInstance): PageBox | null {

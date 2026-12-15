@@ -177,6 +177,11 @@ export default class Ui extends Behaviour {
 	private readonly floating = new Set<Container>();
 	private held: { clip: SymbolInstance; node: UiControl; part?: Part } | null = null;
 	private canvas: HTMLCanvasElement | null = null;
+	/** a right-click since the last frame: the same "back" a pad and a keyboard have */
+	private rightClick = false;
+	/** when the real mouse last moved: pixi re-sends a resting pointer every few ms, and a list
+	 * scrolling under it must not take the cursor */
+	private movedAt = -Infinity;
 
 	override onCreate(): void {
 		this.stage.layout = "free";
@@ -186,9 +191,11 @@ export default class Ui extends Behaviour {
 		this.catcher.eventMode = "static";
 		this.catcher.hitArea = EVERYWHERE;
 		this.catcher.on("globalpointermove", this.drag);
-		this.catcher.on("pointerdown", () => void this.root.pointerDown(null));
+		this.catcher.on("pointerdown", (e: FederatedPointerEvent) => void (e.button === 2 ? (this.rightClick = true) : this.root.pointerDown(null)));
 		this.root.on("escape", () => void this.clip.emitEvent("escape"));
 		globalThis.addEventListener?.("keydown", this.keepFocus);
+		globalThis.addEventListener?.("pointermove", this.moved, true);
+		globalThis.addEventListener?.("contextmenu", this.noMenu, true);
 		(this.clip as SymbolInstance & { ui?: Ui }).ui = this;
 		// at once, so a script bound after this one reads values (valueOf) in its own onCreate
 		this.sync();
@@ -200,6 +207,8 @@ export default class Ui extends Behaviour {
 		this.mute(null);
 		this.catcher.destroy();
 		globalThis.removeEventListener?.("keydown", this.keepFocus);
+		globalThis.removeEventListener?.("pointermove", this.moved, true);
+		globalThis.removeEventListener?.("contextmenu", this.noMenu, true);
 	}
 
 	override onUpdate(dt: number): void {
@@ -215,7 +224,9 @@ export default class Ui extends Behaviour {
 			b.tick?.(dt);
 		}
 		input.menuOpen = !this.root.wantsGameInput;
-		this.root.update(input.ui, dt);
+		const ui = input.ui;
+		this.root.update(this.rightClick ? { ...ui, ui_tap: [...ui.ui_tap, "cancel"] } : ui, dt);
+		this.rightClick = false;
 		const top = this.root.top;
 		this.mute(top && top !== this.stage && !top.gameInput ? ([...this.bound].find(([, b]) => b.node === top)?.[0] ?? null) : null);
 		// an HTML overlay is always in front: one under an open list is hidden while the list is open
@@ -226,6 +237,20 @@ export default class Ui extends Behaviour {
 			const under = !!box && lists.some((l) => box.x < l.x + l.width && l.x < box.x + box.w && box.y < l.y + l.height && l.y < box.y + box.h);
 			b.overlay.place(b.shown && !under ? this.pageBox(clip) : null);
 		}
+	}
+
+	private readonly moved = (): void => {
+		this.movedAt = performance.now();
+	};
+
+	/** right-click is cancel on the game's canvas, never the browser's menu */
+	private readonly noMenu = (e: MouseEvent): void => {
+		if (e.target === this.canvas || (e.target as Element | null)?.tagName === "CANVAS") e.preventDefault();
+	};
+
+	/** the pointer came over a control because the mouse moved (not because the control moved under it) */
+	private get pointerMoved(): boolean {
+		return performance.now() - this.movedAt < 100;
 	}
 
 	/** Tab turns pages here: the browser must not walk its own focus off the page with it (a page without focus gets no keys) */
@@ -433,8 +458,9 @@ export default class Ui extends Behaviour {
 		if (node instanceof UiControl) {
 			clip.eventMode = "static";
 			clip.cursor = "pointer";
-			const over = () => this.root.pointerMove(node);
+			const over = () => this.pointerMoved && this.root.pointerMove(node);
 			const down = (e: FederatedPointerEvent) => {
+				if (e.button === 2) return void (this.rightClick = true);
 				this.canvas = (e.nativeEvent?.target as HTMLCanvasElement | null) ?? this.canvas;
 				if (!this.root.pointerDown(node)) return;
 				this.held = { clip, node, part: partOf(e.target as Container | null, clip, b.rows) };
@@ -563,7 +589,7 @@ export default class Ui extends Behaviour {
 				wired.add(row);
 				row.eventMode = "static";
 				row.cursor = "pointer";
-				row.on("pointerover", () => node.point(optionAt(row)));
+				row.on("pointerover", () => this.pointerMoved && node.point(optionAt(row)));
 				row.on("pointertap", () => node.choose(optionAt(row)));
 			});
 		};
@@ -643,7 +669,7 @@ export default class Ui extends Behaviour {
 				wired.add(row);
 				row.eventMode = "static";
 				row.cursor = "pointer";
-				row.on("pointerover", () => node.point(rows.clips().indexOf(row)));
+				row.on("pointerover", () => this.pointerMoved && node.point(rows.clips().indexOf(row)));
 				// on the press, not the click: the press takes the browser's focus off the text, which ends the typing
 				row.on("pointerdown", () => node.take(rows.clips().indexOf(row)));
 			});
